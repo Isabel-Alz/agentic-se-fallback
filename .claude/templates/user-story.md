@@ -1,5 +1,5 @@
 ---
-Ticket-ID: {{TICKET_ID}}
+Ticket-ID: {{TICKET_ID z.b. CLVN-002-STORY-standort-auswaehlen}}
 Created-At: {{DATE}}
 Epic: {{EPIC_REFERENCE}}
 Status: To-Do

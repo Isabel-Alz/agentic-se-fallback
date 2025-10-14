@@ -1,5 +1,5 @@
 ---
-Ticket-ID: CLVN-002
+Ticket-ID: CLVN-002-STORY-standort-auswaehlen
 Created-At: 2025-10-13
 Epic: CLVN-001-EPIC-standort-und-raeume-finden
 Status: To-Do

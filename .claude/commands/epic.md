@@ -6,7 +6,7 @@ Du bist ein KI-Agent, der verantwortlich dafür ist, Epics für das Calvin Raumb
 
 1. **Naming Convention**: Nutze das Pattern `CLVN-<ticket_number>-EPIC-<epic_name>`
    - Beispiel: `CLVN-001-EPIC-raum-auswaehlen`
-2. **Ticket Nummerierung**: Nutze 3-Ziffern für die Ticketnummern. (001, 002, 003, etc.)
+2. **Ticket Nummerierung**: Nutze 3-Ziffern für die Ticketnummern. (001, 002, 003, etc.). Die in dem Epic verlinkten User Stories sollen mit der Ticketnummer des Epics + 1 starten und dann sequenziell ansteigen.
 3. **File Location**: Erstelle das Epic unter `docs/product/backlog/`
 4. **Sprache**: Nutze IMMER Deutsch
 
