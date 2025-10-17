@@ -1,0 +1,160 @@
+package com.innoq.calvin.infrastructure.web.booking;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.innoq.calvin.application.booking.BookRoomUseCase;
+import com.innoq.calvin.application.booking.RoomNotFoundException;
+import com.innoq.calvin.domain.booking.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(controllers = BookingController.class,
+    excludeAutoConfiguration = {org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class})
+class BookingControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private BookRoomUseCase bookRoomUseCase;
+
+    @Test
+    void shouldBookRoomSuccessfully() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        UUID bookingId = UUID.randomUUID();
+        BookRoomRequest request = new BookRoomRequest(
+            "emp-torben",
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0)
+        );
+
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+            .thenReturn(bookingId);
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.bookingId").value(bookingId.toString()))
+            .andExpect(jsonPath("$.roomId").value(roomId))
+            .andExpect(jsonPath("$.employeeId").value("emp-torben"))
+            .andExpect(jsonPath("$.startTime").value("2025-10-17T10:00:00"))
+            .andExpect(jsonPath("$.endTime").value("2025-10-17T12:00:00"))
+            .andExpect(jsonPath("$.status").value("CONFIRMED"));
+
+        verify(bookRoomUseCase).bookRoom(
+            eq(new RoomId(roomId)),
+            eq(new EmployeeId("emp-torben")),
+            eq(new BookingPeriod(
+                LocalDateTime.of(2025, 10, 17, 10, 0),
+                LocalDateTime.of(2025, 10, 17, 12, 0)
+            ))
+        );
+    }
+
+    @Test
+    void shouldReturn404WhenRoomNotFound() throws Exception {
+        // Given
+        String roomId = "non-existent-room";
+        BookRoomRequest request = new BookRoomRequest(
+            "emp-torben",
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0)
+        );
+
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+            .thenThrow(new RoomNotFoundException(new RoomId(roomId)));
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.error").value("Not Found"))
+            .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void shouldReturn409WhenRoomNotAvailable() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        BookRoomRequest request = new BookRoomRequest(
+            "emp-torben",
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0)
+        );
+
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+            .thenThrow(new RoomNotAvailableException(
+                new RoomId(roomId),
+                new BookingPeriod(
+                    LocalDateTime.of(2025, 10, 17, 10, 0),
+                    LocalDateTime.of(2025, 10, 17, 12, 0)
+                )
+            ));
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.error").value("Conflict"))
+            .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void shouldReturn400WhenEndTimeBeforeStartTime() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        BookRoomRequest request = new BookRoomRequest(
+            "emp-torben",
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            LocalDateTime.of(2025, 10, 17, 10, 0)
+        );
+
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+            .thenThrow(new IllegalArgumentException("End time must be after start time"));
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
+    void shouldReturn400WhenEmployeeIdMissing() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        String requestJson = """
+            {
+                "startTime": "2025-10-17T10:00:00",
+                "endTime": "2025-10-17T12:00:00"
+            }
+            """;
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+            .andExpect(status().isBadRequest());
+    }
+}
