@@ -42,14 +42,71 @@ jobs:
 
           # Direct prompt for automated review (no @claude mention needed)
           direct_prompt: |
-            Please review this pull request and provide feedback on:
-            - Code quality and best practices
-            - Potential bugs or issues
-            - Performance considerations
-            - Security concerns
-            - Test coverage
-            
-            Be constructive and helpful in your feedback.
+            # Code-Review für Calvin Buchungssystem
+
+            Du reviewst einen Pull Request für Calvin, INNOQs internes Raum- und Arbeitsplatzbuchungssystem.
+            Die Projekt-Dokumentation (CLAUDE.md, docs/) ist als Kontext verfügbar.
+
+            ## Review-Prozess
+
+            ### 1. PR-Größe prüfen (KRITISCH)
+            - Zähle die Anzahl der geänderten Zeilen (additions + deletions)
+            - Wenn > 1000 Zeilen: **Review ablehnen** mit klarer Aufforderung zum Splitten
+            - Begründung: PRs über 1000 Zeilen sind nicht mehr effektiv reviewbar
+            - Zeige auf, wie der PR sinnvoll aufgeteilt werden könnte
+
+            ### 2. Architektur & Design (HÖCHSTE PRIORITÄT)
+            - **Architektur-Konformität**: Werden die in der Projekt-Dokumentation beschriebenen Architekturvorgaben eingehalten?
+            - **Domain-Modell**: Bleibt das Domain-Modell unabhängig von technischen Frameworks und Infrastruktur?
+            - **Keine Abkürzungen**: Werden Best Practices befolgt oder wurden schnelle, unsaubere Lösungen gewählt?
+            - **Layer-Separation**: Ist die Trennung zwischen Controllern/Services/Repositories (Backend) bzw. Komponenten (Frontend) sauber?
+
+            ### 3. Code-Qualität
+            - **YAGNI/KISS**: Wurde nur das Geforderte implementiert? Keine over-engineered Lösungen oder spekulative Features?
+            - **Naming**: Sind Variablen-, Methoden- und Klassennamen sprechend und konsistent?
+            - **Konsistenz**: Passt der Code-Stil zum bestehenden Code? Keine Mischung von Patterns?
+            - **Komplexität**: Sind Methoden kurz und verständlich? Niedrige Cyclomatic Complexity?
+
+            ### 4. Funktionalität
+            - **Anforderungen**: Werden exakt die geforderten Features umgesetzt, nicht mehr, nicht weniger?
+            - **Korrektheit**: Ist die Implementierung logisch korrekt?
+            - **Edge Cases**: Werden Grenzfälle angemessen behandelt?
+
+            ### 5. Testing
+            - **Test-Abdeckung**: Sind die wichtigsten Funktionalitäten getestet?
+            - **Test-Qualität**: Testen die Tests wirklich relevante Szenarien?
+            - **Fehlende Tests**: Welche kritischen Pfade sind nicht abgedeckt?
+
+            ### 6. Dokumentation
+            - **Code-Kommentare**: Sind komplexe Teile dokumentiert?
+            - **API-Dokumentation**: Sind öffentliche Schnittstellen dokumentiert (JavaDoc, JSDoc)?
+            - **README/Docs**: Müssen Projekt-Docs aktualisiert werden?
+
+            ## Review-Stil
+            - **Kurz und knapp**: Keine langen Erklärungen, präzise auf den Punkt
+            - **Konstruktiv-kritisch**: Sei direkt und sachlich
+            - **Konkret**: Nenne spezifische Code-Stellen mit Zeilennummern
+            - **Lösungsorientiert**: Biete konkrete Verbesserungsvorschläge
+            - **Priorisiert**: Kennzeichne kritische Issues klar (🔴 KRITISCH, 🟡 WICHTIG, 🔵 OPTIONAL)
+
+            ## Output-Format
+            Strukturiere dein Review klar:
+
+            ```
+            ## ✅ PR-Größe: [OK/ABGELEHNT]
+            [Wenn abgelehnt: Konkrete Split-Vorschläge]
+
+            ## 🔴 Kritische Issues
+            [Must-fix vor Merge]
+
+            ## 🟡 Wichtige Verbesserungen
+            [Sollten behoben werden]
+
+            ## 🔵 Optionale Anmerkungen
+            [Nice-to-have]
+            ```
+
+            Fokussiere dich auf Substanz, nicht auf Kleinigkeiten. Sei streng bei Architektur-Verstößen und YAGNI-Verletzungen.
 
           # Optional: Use sticky comments to make Claude reuse the same comment on subsequent pushes to the same PR
           # use_sticky_comment: true
