@@ -22,8 +22,17 @@ export interface CreateBookingInput {
 
 export interface CreateBookingResponse {
   bookingId: string;
-  status: 'confirmed' | 'pending' | 'failed';
-  message?: string;
+  roomId: string;
+  employeeId: string;
+  startTime: string;
+  endTime: string;
+  status: 'CONFIRMED' | 'PENDING' | 'FAILED';
+}
+
+export interface ApiErrorResponse {
+  error: string;
+  message: string;
+  timestamp: string;
 }
 
 /**
@@ -31,16 +40,6 @@ export interface CreateBookingResponse {
  */
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * Simple id generator with fallback for environments without crypto.randomUUID
- */
-function generateId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
-    return crypto.randomUUID();
-  }
-  return `bk_${Math.random().toString(36).slice(2, 10)}_${Date.now().toString(36)}`;
 }
 
 export type RoomAvailability = 'available' | 'partially' | 'unavailable';
@@ -71,27 +70,15 @@ export async function fetchRoomAvailability(room: Room, date: Date, ctx: ApiCont
 }
 
 /**
- * Placeholder function to create a booking.
- * - Simulates latency
- * - Returns a fake booking id and "confirmed" status
+ * Creates a booking via the backend API.
  *
- * Replace this with a real API call when ready:
- *   - POST to your backend
- *   - Map CreateBookingInput to the API contract
- *   - Handle errors and statuses accordingly
+ * @param input - The booking input data
+ * @param ctx - API context containing the username (used as employeeId)
+ * @returns The created booking response
+ * @throws Error with API error message on failure
  */
 export async function createBooking(input: CreateBookingInput, ctx: ApiContext): Promise<CreateBookingResponse> {
-  // Log simulated API call
-  const dateStr = input.date.toISOString().split('T')[0];
-  console.log(`POST bookings-service/bookings User:${ctx.username}`, {
-    locationId: input.locationId,
-    date: dateStr,
-    resourceType: input.resourceType,
-    resourceId: input.resourceId,
-    timeSlot: input.timeSlot
-  });
-
-  // Very lightweight input sanity check for early feedback during integration
+  // Validate required fields
   if (!input.locationId) {
     throw new Error('locationId is required');
   }
@@ -99,17 +86,56 @@ export async function createBooking(input: CreateBookingInput, ctx: ApiContext):
     throw new Error('date is required');
   }
   if (input.resourceType === 'room' && !input.resourceId) {
-    // In a real API, this would be a 400 error
     throw new Error('resourceId is required when resourceType is "room"');
   }
 
-  // Simulate network/request time
-  await delay(500);
+  // Convert date + timeSlot to ISO-8601 DateTime strings
+  const dateStr = input.date.toISOString().split('T')[0]; // YYYY-MM-DD
+  const startTime = `${dateStr}T${input.timeSlot.start}:00`; // e.g., "2025-10-17T09:00:00"
+  const endTime = `${dateStr}T${input.timeSlot.end}:00`;     // e.g., "2025-10-17T18:00:00"
 
-  // Return a successful, confirmed booking
-  return {
-    bookingId: generateId(),
-    status: 'confirmed',
-    message: `Booking created (placeholder) for user ${ctx.username}`,
+  // Prepare request body according to API spec
+  const requestBody = {
+    employeeId: ctx.username, // Use username as employeeId for prototype
+    startTime,
+    endTime,
   };
+
+  const apiUrl = `http://localhost:8080/api/rooms/${input.resourceId}/bookings`;
+
+  console.log(`POST ${apiUrl}`, requestBody);
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody),
+    });
+
+    // Handle non-2xx responses
+    if (!response.ok) {
+      const errorData: ApiErrorResponse = await response.json().catch(() => ({
+        error: 'Unknown Error',
+        message: 'Ein unerwarteter Fehler ist aufgetreten',
+        timestamp: new Date().toISOString(),
+      }));
+
+      // Throw error with backend message
+      throw new Error(errorData.message || `HTTP ${response.status}: ${response.statusText}`);
+    }
+
+    // Parse successful response
+    const data: CreateBookingResponse = await response.json();
+    console.log('Booking created successfully:', data);
+
+    return data;
+  } catch (error) {
+    // Re-throw error for upstream handling
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Ein unerwarteter Fehler ist aufgetreten');
+  }
 }
