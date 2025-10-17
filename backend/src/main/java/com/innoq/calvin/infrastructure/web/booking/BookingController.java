@@ -4,6 +4,7 @@ import com.innoq.calvin.application.booking.BookRoomUseCase;
 import com.innoq.calvin.domain.booking.BookingPeriod;
 import com.innoq.calvin.domain.booking.EmployeeId;
 import com.innoq.calvin.domain.booking.RoomId;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,19 +35,8 @@ public class BookingController {
     @PostMapping("/{roomId}/bookings")
     public ResponseEntity<BookingResponse> bookRoom(
         @PathVariable String roomId,
-        @RequestBody BookRoomRequest request
+        @Valid @RequestBody BookRoomRequest request
     ) {
-        // Validate request
-        if (request.employeeId() == null || request.employeeId().isBlank()) {
-            throw new IllegalArgumentException("Employee ID is required");
-        }
-        if (request.startTime() == null) {
-            throw new IllegalArgumentException("Start time is required");
-        }
-        if (request.endTime() == null) {
-            throw new IllegalArgumentException("End time is required");
-        }
-
         // Create domain objects
         RoomId domainRoomId = new RoomId(roomId);
         EmployeeId employeeId = new EmployeeId(request.employeeId());

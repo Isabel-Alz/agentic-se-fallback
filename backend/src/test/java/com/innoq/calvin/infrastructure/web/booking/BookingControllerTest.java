@@ -155,6 +155,89 @@ class BookingControllerTest {
         mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestJson))
-            .andExpect(status().isBadRequest());
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.employeeId").value("Employee ID is required"));
+    }
+
+    @Test
+    void shouldReturn400WhenEmployeeIdIsBlank() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        BookRoomRequest request = new BookRoomRequest(
+            "",
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0)
+        );
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.employeeId").value("Employee ID is required"));
+    }
+
+    @Test
+    void shouldReturn400WhenStartTimeMissing() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        String requestJson = """
+            {
+                "employeeId": "emp-torben",
+                "endTime": "2025-10-17T12:00:00"
+            }
+            """;
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.startTime").value("Start time is required"));
+    }
+
+    @Test
+    void shouldReturn400WhenEndTimeMissing() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        String requestJson = """
+            {
+                "employeeId": "emp-torben",
+                "startTime": "2025-10-17T10:00:00"
+            }
+            """;
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.endTime").value("End time is required"));
+    }
+
+    @Test
+    void shouldReturn400WhenMultipleFieldsAreMissing() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        String requestJson = "{}";
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/bookings", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.employeeId").exists())
+            .andExpect(jsonPath("$.fieldErrors.startTime").exists())
+            .andExpect(jsonPath("$.fieldErrors.endTime").exists());
     }
 }
