@@ -6,8 +6,10 @@ import com.innoq.calvin.domain.booking.BookingPeriod;
 import com.innoq.calvin.domain.booking.EmployeeId;
 import com.innoq.calvin.domain.booking.RoomId;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -19,6 +21,7 @@ import java.util.UUID;
  */
 @RestController
 @RequestMapping("/api/rooms")
+@Validated
 public class BookingController {
 
     private final BookRoomUseCase bookRoomUseCase;
@@ -69,15 +72,15 @@ public class BookingController {
      * Checks the availability of a room for a specific time period.
      *
      * @param roomId    the ID of the room to check
-     * @param startTime the start time of the requested period
-     * @param endTime   the end time of the requested period
+     * @param startTime the start time of the requested period (must not be null)
+     * @param endTime   the end time of the requested period (must not be null)
      * @return the availability response with room status
      */
     @GetMapping("/{roomId}/availability")
     public ResponseEntity<RoomAvailabilityResponse> checkAvailability(
         @PathVariable String roomId,
-        @RequestParam LocalDateTime startTime,
-        @RequestParam LocalDateTime endTime
+        @RequestParam @NotNull(message = "startTime must not be null") LocalDateTime startTime,
+        @RequestParam @NotNull(message = "endTime must not be null") LocalDateTime endTime
     ) {
         // Create domain objects
         RoomId domainRoomId = new RoomId(roomId);

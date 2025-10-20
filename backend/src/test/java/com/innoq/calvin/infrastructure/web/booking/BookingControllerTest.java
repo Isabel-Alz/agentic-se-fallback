@@ -330,4 +330,44 @@ class BookingControllerTest {
             .andExpect(jsonPath("$.error").value("Bad Request"))
             .andExpect(jsonPath("$.message").exists());
     }
+
+    @Test
+    void shouldReturn400WhenStartTimeIsNull() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        LocalDateTime endTime = LocalDateTime.of(2025, 10, 17, 12, 0);
+
+        // When & Then
+        mockMvc.perform(get("/api/rooms/{roomId}/availability", roomId)
+                .param("endTime", endTime.toString()))
+            .andExpect(status().isBadRequest());
+
+        verify(checkRoomAvailabilityUseCase, never()).checkAvailability(any(), any());
+    }
+
+    @Test
+    void shouldReturn400WhenEndTimeIsNull() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        LocalDateTime startTime = LocalDateTime.of(2025, 10, 17, 10, 0);
+
+        // When & Then
+        mockMvc.perform(get("/api/rooms/{roomId}/availability", roomId)
+                .param("startTime", startTime.toString()))
+            .andExpect(status().isBadRequest());
+
+        verify(checkRoomAvailabilityUseCase, never()).checkAvailability(any(), any());
+    }
+
+    @Test
+    void shouldReturn400WhenBothTimeParametersAreNull() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+
+        // When & Then
+        mockMvc.perform(get("/api/rooms/{roomId}/availability", roomId))
+            .andExpect(status().isBadRequest());
+
+        verify(checkRoomAvailabilityUseCase, never()).checkAvailability(any(), any());
+    }
 }
