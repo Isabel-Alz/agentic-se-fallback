@@ -254,32 +254,37 @@ class RoomTest {
     }
 
     @Test
-    void shouldReturnTrueWhenRoomIsAvailable() {
+    void shouldReturnTrueWhenRoomIsAvailableWithEmptyBookings() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
+        Set<Booking> existingBookings = new HashSet<>();
         BookingPeriod requestedPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
 
         // When
-        boolean isAvailable = room.isAvailable(requestedPeriod);
+        boolean isAvailable = room.isAvailable(existingBookings, requestedPeriod);
 
         // Then
         assertTrue(isAvailable);
     }
 
     @Test
-    void shouldReturnFalseWhenRoomIsNotAvailable() {
+    void shouldReturnFalseWhenRoomIsNotAvailableDueToExistingBooking() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
-        room.bookRoom(
+        Set<Booking> existingBookings = new HashSet<>();
+
+        Booking existingBooking = Booking.create(
+            room.getId(),
             new EmployeeId("emp-torben"),
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
             )
         );
+        existingBookings.add(existingBooking);
 
         BookingPeriod overlappingPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 11, 0),
@@ -287,23 +292,27 @@ class RoomTest {
         );
 
         // When
-        boolean isAvailable = room.isAvailable(overlappingPeriod);
+        boolean isAvailable = room.isAvailable(existingBookings, overlappingPeriod);
 
         // Then
         assertFalse(isAvailable);
     }
 
     @Test
-    void shouldReturnTrueWhenPeriodDoesNotOverlap() {
+    void shouldReturnTrueWhenPeriodDoesNotOverlapWithExistingBooking() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
-        room.bookRoom(
+        Set<Booking> existingBookings = new HashSet<>();
+
+        Booking existingBooking = Booking.create(
+            room.getId(),
             new EmployeeId("emp-torben"),
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
             )
         );
+        existingBookings.add(existingBooking);
 
         BookingPeriod nonOverlappingPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 12, 0),
@@ -311,7 +320,7 @@ class RoomTest {
         );
 
         // When
-        boolean isAvailable = room.isAvailable(nonOverlappingPeriod);
+        boolean isAvailable = room.isAvailable(existingBookings, nonOverlappingPeriod);
 
         // Then
         assertTrue(isAvailable);
