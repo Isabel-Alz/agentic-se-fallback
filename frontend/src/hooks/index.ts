@@ -9,5 +9,6 @@ export * from './use-location';
 // Export room availability hook
 export * from './use-room-availability';
 
-// Export booking mutation hook
+// Export booking hooks
 export * from './use-create-booking';
+export * from './use-employee-bookings';
