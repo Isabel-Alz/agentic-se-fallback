@@ -1,6 +1,7 @@
 package com.innoq.calvin.infrastructure.web.booking;
 
 import com.innoq.calvin.application.booking.BookRoomUseCase;
+import com.innoq.calvin.application.booking.CheckRoomAvailabilityUseCase;
 import com.innoq.calvin.domain.booking.BookingPeriod;
 import com.innoq.calvin.domain.booking.EmployeeId;
 import com.innoq.calvin.domain.booking.RoomId;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -20,9 +22,14 @@ import java.util.UUID;
 public class BookingController {
 
     private final BookRoomUseCase bookRoomUseCase;
+    private final CheckRoomAvailabilityUseCase checkRoomAvailabilityUseCase;
 
-    public BookingController(BookRoomUseCase bookRoomUseCase) {
+    public BookingController(
+        BookRoomUseCase bookRoomUseCase,
+        CheckRoomAvailabilityUseCase checkRoomAvailabilityUseCase
+    ) {
         this.bookRoomUseCase = Objects.requireNonNull(bookRoomUseCase, "BookRoomUseCase must not be null");
+        this.checkRoomAvailabilityUseCase = Objects.requireNonNull(checkRoomAvailabilityUseCase, "CheckRoomAvailabilityUseCase must not be null");
     }
 
     /**
@@ -56,5 +63,36 @@ public class BookingController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    /**
+     * Checks the availability of a room for a specific time period.
+     *
+     * @param roomId    the ID of the room to check
+     * @param startTime the start time of the requested period
+     * @param endTime   the end time of the requested period
+     * @return the availability response with room status
+     */
+    @GetMapping("/{roomId}/availability")
+    public ResponseEntity<RoomAvailabilityResponse> checkAvailability(
+        @PathVariable String roomId,
+        @RequestParam LocalDateTime startTime,
+        @RequestParam LocalDateTime endTime
+    ) {
+        // Create domain objects
+        RoomId domainRoomId = new RoomId(roomId);
+        BookingPeriod period = new BookingPeriod(startTime, endTime);
+
+        // Execute use case
+        boolean isAvailable = checkRoomAvailabilityUseCase.checkAvailability(domainRoomId, period);
+
+        // Create response
+        RoomAvailabilityResponse response = new RoomAvailabilityResponse(
+            roomId,
+            new RoomAvailabilityResponse.Period(startTime, endTime),
+            isAvailable ? AvailabilityStatus.AVAILABLE : AvailabilityStatus.UNAVAILABLE
+        );
+
+        return ResponseEntity.ok(response);
     }
 }
