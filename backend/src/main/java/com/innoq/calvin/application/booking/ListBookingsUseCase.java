@@ -1,7 +1,7 @@
 package com.innoq.calvin.application.booking;
 
 import com.innoq.calvin.domain.booking.Booking;
-import org.springframework.stereotype.Service;
+import org.jmolecules.ddd.annotation.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;

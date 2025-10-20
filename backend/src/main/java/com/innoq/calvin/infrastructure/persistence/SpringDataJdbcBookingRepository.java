@@ -37,11 +37,6 @@ class SpringDataJdbcBookingRepositoryAdapter implements BookingRepository {
     }
 
     @Override
-    public java.util.Optional<Booking> findById(BookingId id) {
-        return crudRepository.findById(id);
-    }
-
-    @Override
     public Set<Booking> findByRoomId(RoomId roomId) {
         return crudRepository.findByRoomId(roomId);
     }
