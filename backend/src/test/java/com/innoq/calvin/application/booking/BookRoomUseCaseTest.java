@@ -8,8 +8,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Optional;
-import java.util.UUID;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,11 +22,14 @@ class BookRoomUseCaseTest {
     @Mock
     private RoomRepository roomRepository;
 
+    @Mock
+    private BookingRepository bookingRepository;
+
     private BookRoomUseCase useCase;
 
     @BeforeEach
     void setUp() {
-        useCase = new BookRoomUseCase(roomRepository);
+        useCase = new BookRoomUseCase(roomRepository, bookingRepository);
     }
 
     @Test
@@ -39,16 +43,20 @@ class BookRoomUseCaseTest {
         );
 
         Room room = Room.create(roomId);
+        Set<Booking> existingBookings = new HashSet<>();
+
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
-        when(roomRepository.save(any(Room.class))).thenReturn(room);
+        when(bookingRepository.findByRoomId(roomId)).thenReturn(existingBookings);
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        UUID bookingId = useCase.bookRoom(roomId, employeeId, period);
+        BookingId bookingId = useCase.bookRoom(roomId, employeeId, period);
 
         // Then
         assertNotNull(bookingId);
         verify(roomRepository).findById(roomId);
-        verify(roomRepository).save(room);
+        verify(bookingRepository).findByRoomId(roomId);
+        verify(bookingRepository).save(any(Booking.class));
     }
 
     @Test
@@ -70,7 +78,8 @@ class BookRoomUseCaseTest {
         );
 
         verify(roomRepository).findById(roomId);
-        verify(roomRepository, never()).save(any());
+        verify(bookingRepository, never()).findByRoomId(any());
+        verify(bookingRepository, never()).save(any());
     }
 
     @Test
@@ -84,13 +93,18 @@ class BookRoomUseCaseTest {
         );
 
         Room room = Room.create(roomId);
-        // Add existing booking
-        room.bookRoom(
+        Set<Booking> existingBookings = new HashSet<>();
+
+        // Add overlapping booking
+        Booking existingBooking = Booking.create(
+            roomId,
             new EmployeeId("emp-max"),
             period
         );
+        existingBookings.add(existingBooking);
 
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
+        when(bookingRepository.findByRoomId(roomId)).thenReturn(existingBookings);
 
         // When & Then
         assertThrows(
@@ -99,11 +113,12 @@ class BookRoomUseCaseTest {
         );
 
         verify(roomRepository).findById(roomId);
-        verify(roomRepository, never()).save(any());
+        verify(bookingRepository).findByRoomId(roomId);
+        verify(bookingRepository, never()).save(any());
     }
 
     @Test
-    void shouldSaveRoomAfterSuccessfulBooking() {
+    void shouldSaveBookingAfterSuccessfulBooking() {
         // Given
         RoomId roomId = new RoomId("meeting-room-1");
         EmployeeId employeeId = new EmployeeId("emp-torben");
@@ -113,17 +128,20 @@ class BookRoomUseCaseTest {
         );
 
         Room room = Room.create(roomId);
+        Set<Booking> existingBookings = new HashSet<>();
+
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
-        when(roomRepository.save(any(Room.class))).thenReturn(room);
+        when(bookingRepository.findByRoomId(roomId)).thenReturn(existingBookings);
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
         useCase.bookRoom(roomId, employeeId, period);
 
         // Then
-        verify(roomRepository).save(argThat(savedRoom ->
-            savedRoom.getBookings().size() == 1 &&
-            savedRoom.getBookings().iterator().next().employeeId().equals(employeeId) &&
-            savedRoom.getBookings().iterator().next().period().equals(period)
+        verify(bookingRepository).save(argThat(booking ->
+            booking.roomId().equals(roomId) &&
+            booking.employeeId().equals(employeeId) &&
+            booking.period().equals(period)
         ));
     }
 }
