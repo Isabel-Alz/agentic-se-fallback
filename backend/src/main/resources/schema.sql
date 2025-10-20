@@ -18,7 +18,9 @@ CREATE TABLE BOOKING (
 CREATE INDEX IDX_BOOKING_ROOM_ID ON BOOKING(ROOM_ID);
 CREATE INDEX IDX_BOOKING_PERIOD ON BOOKING(START_TIME, END_TIME);
 
--- Insert sample room for testing
-INSERT INTO ROOM (ID) VALUES ('meeting-room-1');
-INSERT INTO ROOM (ID) VALUES ('meeting-room-2');
-INSERT INTO ROOM (ID) VALUES ('office-berlin-1');
+-- Insert Köln rooms (matching frontend mock data)
+INSERT INTO ROOM (ID) VALUES ('koeln-empfang');
+INSERT INTO ROOM (ID) VALUES ('koeln-konferenzraum');
+INSERT INTO ROOM (ID) VALUES ('koeln-event-raum');
+INSERT INTO ROOM (ID) VALUES ('koeln-terrassenzugang');
+INSERT INTO ROOM (ID) VALUES ('koeln-terrasse');
