@@ -24,25 +24,17 @@ class RoomTest {
     }
 
     @Test
-    void shouldBookRoomWhenAvailable() {
+    void shouldValidateAvailabilityWhenRoomIsAvailable() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
         Set<Booking> existingBookings = new HashSet<>();
-        EmployeeId employeeId = new EmployeeId("emp-torben");
         BookingPeriod period = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
 
-        // When
-        Booking booking = room.bookRoom(existingBookings, employeeId, period);
-
-        // Then
-        assertNotNull(booking);
-        assertNotNull(booking.id());
-        assertEquals(employeeId, booking.employeeId());
-        assertEquals(period, booking.period());
-        assertEquals(room.getId(), booking.roomId());
+        // When & Then - should not throw exception
+        assertDoesNotThrow(() -> room.validateAvailability(existingBookings, period));
     }
 
     @Test
@@ -63,7 +55,6 @@ class RoomTest {
         existingBookings.add(firstBooking);
 
         // Overlapping booking attempt
-        EmployeeId employeeId = new EmployeeId("emp-max");
         BookingPeriod overlappingPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 11, 0),
             LocalDateTime.of(2025, 10, 17, 13, 0)
@@ -72,12 +63,12 @@ class RoomTest {
         // When & Then
         assertThrows(
             RoomNotAvailableException.class,
-            () -> room.bookRoom(existingBookings, employeeId, overlappingPeriod)
+            () -> room.validateAvailability(existingBookings, overlappingPeriod)
         );
     }
 
     @Test
-    void shouldAllowBookingWhenPeriodsDoNotOverlap() {
+    void shouldValidateAvailabilityWhenPeriodsDoNotOverlap() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
         Set<Booking> existingBookings = new HashSet<>();
@@ -94,17 +85,13 @@ class RoomTest {
         existingBookings.add(firstBooking);
 
         // Non-overlapping booking
-        EmployeeId employeeId = new EmployeeId("emp-max");
         BookingPeriod nonOverlappingPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 12, 0),
             LocalDateTime.of(2025, 10, 17, 14, 0)
         );
 
-        // When
-        Booking booking = room.bookRoom(existingBookings, employeeId, nonOverlappingPeriod);
-
-        // Then
-        assertNotNull(booking);
+        // When & Then - should not throw exception
+        assertDoesNotThrow(() -> room.validateAvailability(existingBookings, nonOverlappingPeriod));
     }
 
     @Test
@@ -125,7 +112,6 @@ class RoomTest {
         existingBookings.add(firstBooking);
 
         // Larger overlapping booking attempt
-        EmployeeId employeeId = new EmployeeId("emp-max");
         BookingPeriod containingPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 9, 0),
             LocalDateTime.of(2025, 10, 17, 14, 0)
@@ -134,7 +120,7 @@ class RoomTest {
         // When & Then
         assertThrows(
             RoomNotAvailableException.class,
-            () -> room.bookRoom(existingBookings, employeeId, containingPeriod)
+            () -> room.validateAvailability(existingBookings, containingPeriod)
         );
     }
 
@@ -156,7 +142,6 @@ class RoomTest {
         existingBookings.add(firstBooking);
 
         // Smaller contained booking attempt
-        EmployeeId employeeId = new EmployeeId("emp-max");
         BookingPeriod containedPeriod = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
@@ -165,7 +150,7 @@ class RoomTest {
         // When & Then
         assertThrows(
             RoomNotAvailableException.class,
-            () -> room.bookRoom(existingBookings, employeeId, containedPeriod)
+            () -> room.validateAvailability(existingBookings, containedPeriod)
         );
     }
 
@@ -218,28 +203,13 @@ class RoomTest {
     void shouldRejectNullExistingBookings() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
-        EmployeeId employeeId = new EmployeeId("emp-torben");
         BookingPeriod period = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
 
         // When & Then
-        assertThrows(NullPointerException.class, () -> room.bookRoom(null, employeeId, period));
-    }
-
-    @Test
-    void shouldRejectNullEmployeeId() {
-        // Given
-        Room room = Room.create(new RoomId("meeting-room-1"));
-        Set<Booking> existingBookings = new HashSet<>();
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> room.bookRoom(existingBookings, null, period));
+        assertThrows(NullPointerException.class, () -> room.validateAvailability(null, period));
     }
 
     @Test
@@ -247,10 +217,9 @@ class RoomTest {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
         Set<Booking> existingBookings = new HashSet<>();
-        EmployeeId employeeId = new EmployeeId("emp-torben");
 
         // When & Then
-        assertThrows(NullPointerException.class, () -> room.bookRoom(existingBookings, employeeId, null));
+        assertThrows(NullPointerException.class, () -> room.validateAvailability(existingBookings, null));
     }
 
     @Test

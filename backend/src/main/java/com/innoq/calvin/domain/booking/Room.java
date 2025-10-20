@@ -32,27 +32,19 @@ public class Room {
 
     /**
      * Validates if the room can be booked for the specified period.
-     * Checks existing bookings and throws an exception if the room is already booked
-     * for an overlapping time period.
+     * Throws an exception if the room is already booked for an overlapping time period.
      *
      * @param existingBookings the current bookings for this room
-     * @param employeeId       the ID of the employee making the booking
      * @param period           the time period for the booking
-     * @return a new Booking instance
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
-    public Booking bookRoom(Set<Booking> existingBookings, EmployeeId employeeId, BookingPeriod period) {
+    public void validateAvailability(Set<Booking> existingBookings, BookingPeriod period) {
         Objects.requireNonNull(existingBookings, "Existing bookings must not be null");
-        Objects.requireNonNull(employeeId, "Employee ID must not be null");
         Objects.requireNonNull(period, "Booking period must not be null");
 
-        // Check availability
         if (!isAvailable(existingBookings, period)) {
             throw new RoomNotAvailableException(this.id, period);
         }
-
-        // Create new booking
-        return Booking.create(this.id, employeeId, period);
     }
 
     /**

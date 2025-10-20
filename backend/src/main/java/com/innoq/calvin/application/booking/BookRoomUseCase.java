@@ -1,7 +1,8 @@
 package com.innoq.calvin.application.booking;
 
 import com.innoq.calvin.domain.booking.*;
-import org.springframework.stereotype.Service;
+import org.jmolecules.ddd.annotation.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
@@ -10,9 +11,10 @@ import java.util.Set;
 /**
  * Use case for booking a room.
  * Orchestrates the booking process by loading the room, validating availability,
- * and persisting the booking.
+ * creating the booking, and persisting it.
  */
 @Service
+@Component
 @Transactional
 public class BookRoomUseCase {
 
@@ -46,8 +48,11 @@ public class BookRoomUseCase {
         // Load existing bookings for this room
         Set<Booking> existingBookings = bookingRepository.findByRoomId(roomId);
 
-        // Book room (validates availability internally and creates new booking)
-        Booking newBooking = room.bookRoom(existingBookings, employeeId, period);
+        // Validate room availability (throws exception if not available)
+        room.validateAvailability(existingBookings, period);
+
+        // Create new booking in the use case layer
+        Booking newBooking = Booking.create(roomId, employeeId, period);
 
         // Save new booking
         bookingRepository.save(newBooking);
