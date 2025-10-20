@@ -73,7 +73,7 @@ public class Room {
      * @param requestedPeriod the period to check
      * @return true if the room is available, false otherwise
      */
-    private boolean isAvailable(BookingPeriod requestedPeriod) {
+    public boolean isAvailable(BookingPeriod requestedPeriod) {
         return bookings.stream()
             .noneMatch(booking -> booking.period().overlapsWith(requestedPeriod));
     }

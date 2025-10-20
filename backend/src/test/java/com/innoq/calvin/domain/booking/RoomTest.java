@@ -213,4 +213,68 @@ class RoomTest {
         // When & Then
         assertThrows(NullPointerException.class, () -> room.bookRoom(employeeId, null));
     }
+
+    @Test
+    void shouldReturnTrueWhenRoomIsAvailable() {
+        // Given
+        Room room = Room.create(new RoomId("meeting-room-1"));
+        BookingPeriod requestedPeriod = new BookingPeriod(
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0)
+        );
+
+        // When
+        boolean isAvailable = room.isAvailable(requestedPeriod);
+
+        // Then
+        assertTrue(isAvailable);
+    }
+
+    @Test
+    void shouldReturnFalseWhenRoomIsNotAvailable() {
+        // Given
+        Room room = Room.create(new RoomId("meeting-room-1"));
+        room.bookRoom(
+            new EmployeeId("emp-torben"),
+            new BookingPeriod(
+                LocalDateTime.of(2025, 10, 17, 10, 0),
+                LocalDateTime.of(2025, 10, 17, 12, 0)
+            )
+        );
+
+        BookingPeriod overlappingPeriod = new BookingPeriod(
+            LocalDateTime.of(2025, 10, 17, 11, 0),
+            LocalDateTime.of(2025, 10, 17, 13, 0)
+        );
+
+        // When
+        boolean isAvailable = room.isAvailable(overlappingPeriod);
+
+        // Then
+        assertFalse(isAvailable);
+    }
+
+    @Test
+    void shouldReturnTrueWhenPeriodDoesNotOverlap() {
+        // Given
+        Room room = Room.create(new RoomId("meeting-room-1"));
+        room.bookRoom(
+            new EmployeeId("emp-torben"),
+            new BookingPeriod(
+                LocalDateTime.of(2025, 10, 17, 10, 0),
+                LocalDateTime.of(2025, 10, 17, 12, 0)
+            )
+        );
+
+        BookingPeriod nonOverlappingPeriod = new BookingPeriod(
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            LocalDateTime.of(2025, 10, 17, 14, 0)
+        );
+
+        // When
+        boolean isAvailable = room.isAvailable(nonOverlappingPeriod);
+
+        // Then
+        assertTrue(isAvailable);
+    }
 }
