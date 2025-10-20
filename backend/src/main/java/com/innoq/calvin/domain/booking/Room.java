@@ -2,40 +2,41 @@ package com.innoq.calvin.domain.booking;
 
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @AggregateRoot
-@Table("room")
 public class Room {
 
     @Id
     private final RoomId id;
 
-    private final String name;
+    @MappedCollection(idColumn = "ROOM_ID")
+    private final Set<Booking> bookings;
 
-    private final List<Booking> bookings;
+    @Version
+    private int version;
 
-    private Room(RoomId id, String name, List<Booking> bookings) {
+    private Room(RoomId id, Set<Booking> bookings) {
         this.id = Objects.requireNonNull(id, "Room ID must not be null");
-        this.name = Objects.requireNonNull(name, "Room name must not be null");
-        this.bookings = new ArrayList<>(bookings);
+        this.bookings = new HashSet<>(bookings);
     }
 
     /**
      * Factory method to create a new room without any bookings.
      *
-     * @param id   the unique identifier for the room
-     * @param name the name of the room
+     * @param id the unique identifier for the room
      * @return a new Room instance
      */
-    public static Room create(RoomId id, String name) {
-        return new Room(id, name, new ArrayList<>());
+    public static Room create(RoomId id) {
+        return new Room(id, new HashSet<>());
     }
 
     /**
@@ -81,11 +82,7 @@ public class Room {
         return id;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public List<Booking> getBookings() {
-        return Collections.unmodifiableList(bookings);
+    public Set<Booking> getBookings() {
+        return Collections.unmodifiableSet(bookings);
     }
 }

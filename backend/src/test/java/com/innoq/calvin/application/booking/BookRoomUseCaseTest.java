@@ -38,7 +38,7 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
 
-        Room room = Room.create(roomId, "Meeting Room 1");
+        Room room = Room.create(roomId);
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
         when(roomRepository.save(any(Room.class))).thenReturn(room);
 
@@ -83,7 +83,7 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
 
-        Room room = Room.create(roomId, "Meeting Room 1");
+        Room room = Room.create(roomId);
         // Add existing booking
         room.bookRoom(
             new EmployeeId("emp-max"),
@@ -112,7 +112,7 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
 
-        Room room = Room.create(roomId, "Meeting Room 1");
+        Room room = Room.create(roomId);
         when(roomRepository.findById(roomId)).thenReturn(Optional.of(room));
         when(roomRepository.save(any(Room.class))).thenReturn(room);
 
@@ -122,8 +122,8 @@ class BookRoomUseCaseTest {
         // Then
         verify(roomRepository).save(argThat(savedRoom ->
             savedRoom.getBookings().size() == 1 &&
-            savedRoom.getBookings().get(0).employeeId().equals(employeeId) &&
-            savedRoom.getBookings().get(0).period().equals(period)
+            savedRoom.getBookings().iterator().next().employeeId().equals(employeeId) &&
+            savedRoom.getBookings().iterator().next().period().equals(period)
         ));
     }
 }

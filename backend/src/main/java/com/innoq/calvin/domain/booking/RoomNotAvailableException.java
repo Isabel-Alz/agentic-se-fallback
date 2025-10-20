@@ -13,8 +13,8 @@ public class RoomNotAvailableException extends RuntimeException {
         super(String.format(
             "Room '%s' is not available for the requested period from %s to %s",
             roomId.value(),
-            requestedPeriod.start(),
-            requestedPeriod.end()
+            requestedPeriod.startTime(),
+            requestedPeriod.endTime()
         ));
         this.roomId = roomId;
         this.requestedPeriod = requestedPeriod;

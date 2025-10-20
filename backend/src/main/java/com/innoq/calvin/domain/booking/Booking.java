@@ -1,17 +1,21 @@
 package com.innoq.calvin.domain.booking;
 
-import lombok.With;
-import org.jmolecules.ddd.annotation.Entity;
-
 import java.util.Objects;
 import java.util.UUID;
+
+import org.jmolecules.ddd.annotation.Entity;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Embedded;
+import org.springframework.lang.NonNull;
+
+import lombok.With;
 
 @Entity
 @With(lombok.AccessLevel.PRIVATE)
 public record Booking(
-    UUID id,
-    EmployeeId employeeId,
-    BookingPeriod period
+    @Id UUID id,
+    @NonNull EmployeeId employeeId,
+    @NonNull @Embedded.Nullable BookingPeriod period
 ) {
 
     public Booking {

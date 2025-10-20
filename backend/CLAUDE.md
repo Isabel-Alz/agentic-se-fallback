@@ -99,10 +99,14 @@ Das Calvin Backend folgt einer **Hexagonalen Architektur** (Ports & Adapters) ko
 - Aggregates sammeln Events in interner Liste
 - `getDomainEvents()` und `clearDomainEvents()` Methoden
 
-### Value Object Konvertierung
+### Aggregate ID Konvertierung
 
 - Custom Converters im Infrastructure Layer
 - `@ReadingConverter` und `@WritingConverter`
+
+### H2 Kompatibilität
+
+- Benutze in @MappedCollection, @Title and @Column Annotations IMMER screaming snake case. Z.B. @MappedCollection(idColumn = "ROOM_ID")
 
 ## Testing
 

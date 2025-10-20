@@ -13,22 +13,20 @@ class RoomTest {
     void shouldCreateRoom() {
         // Given
         RoomId roomId = new RoomId("meeting-room-1");
-        String name = "Meeting Room 1";
 
         // When
-        Room room = Room.create(roomId, name);
+        Room room = Room.create(roomId);
 
         // Then
         assertNotNull(room);
         assertEquals(roomId, room.getId());
-        assertEquals(name, room.getName());
         assertTrue(room.getBookings().isEmpty());
     }
 
     @Test
     void shouldBookRoomWhenAvailable() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
         EmployeeId employeeId = new EmployeeId("emp-torben");
         BookingPeriod period = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 10, 0),
@@ -42,7 +40,7 @@ class RoomTest {
         assertNotNull(bookingId);
         assertEquals(1, room.getBookings().size());
 
-        Booking booking = room.getBookings().get(0);
+        Booking booking = room.getBookings().iterator().next();
         assertEquals(bookingId, booking.id());
         assertEquals(employeeId, booking.employeeId());
         assertEquals(period, booking.period());
@@ -51,7 +49,7 @@ class RoomTest {
     @Test
     void shouldThrowExceptionWhenRoomNotAvailable() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
 
         // First booking
         room.bookRoom(
@@ -79,7 +77,7 @@ class RoomTest {
     @Test
     void shouldAllowBookingWhenPeriodsDoNotOverlap() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
 
         // First booking
         room.bookRoom(
@@ -108,7 +106,7 @@ class RoomTest {
     @Test
     void shouldDetectOverlapWhenNewBookingContainsExisting() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
 
         // First booking
         room.bookRoom(
@@ -136,7 +134,7 @@ class RoomTest {
     @Test
     void shouldDetectOverlapWhenNewBookingIsContainedInExisting() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
 
         // First larger booking
         room.bookRoom(
@@ -164,7 +162,7 @@ class RoomTest {
     @Test
     void shouldAllowMultipleNonOverlappingBookings() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
 
         // When
         room.bookRoom(
@@ -196,7 +194,7 @@ class RoomTest {
     @Test
     void shouldRejectNullEmployeeId() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
         BookingPeriod period = new BookingPeriod(
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
@@ -209,7 +207,7 @@ class RoomTest {
     @Test
     void shouldRejectNullPeriod() {
         // Given
-        Room room = Room.create(new RoomId("meeting-room-1"), "Meeting Room 1");
+        Room room = Room.create(new RoomId("meeting-room-1"));
         EmployeeId employeeId = new EmployeeId("emp-torben");
 
         // When & Then

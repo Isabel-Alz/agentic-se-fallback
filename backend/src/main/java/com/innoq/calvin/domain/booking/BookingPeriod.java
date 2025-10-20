@@ -8,13 +8,16 @@ import java.util.Objects;
 
 @ValueObject
 @With(lombok.AccessLevel.PRIVATE)
-public record BookingPeriod(LocalDateTime start, LocalDateTime end) {
+public record BookingPeriod(
+    LocalDateTime startTime,
+    LocalDateTime endTime
+) {
 
     public BookingPeriod {
-        Objects.requireNonNull(start, "Start time must not be null");
-        Objects.requireNonNull(end, "End time must not be null");
+        Objects.requireNonNull(startTime, "Start time must not be null");
+        Objects.requireNonNull(endTime, "End time must not be null");
 
-        if (!end.isAfter(start)) {
+        if (!endTime.isAfter(startTime)) {
             throw new IllegalArgumentException("End time must be after start time");
         }
     }
@@ -30,6 +33,6 @@ public record BookingPeriod(LocalDateTime start, LocalDateTime end) {
         Objects.requireNonNull(other, "Other booking period must not be null");
 
         // Periods overlap if one starts before the other ends
-        return this.start.isBefore(other.end) && other.start.isBefore(this.end);
+        return this.startTime.isBefore(other.endTime) && other.startTime.isBefore(this.endTime);
     }
 }

@@ -16,7 +16,9 @@
 				"esbenp.prettier-vscode",
 				"EditorConfig.EditorConfig",
 				"DavidAnson.vscode-markdownlint",
-				"bierner.markdown-mermaid"
+				"bierner.markdown-mermaid",
+				"vscjava.vscode-java-pack",
+				"vmware.vscode-boot-dev-pack"
 			]
 		}
 	},

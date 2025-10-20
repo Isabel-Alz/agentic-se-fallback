@@ -18,8 +18,8 @@ class BookingPeriodTest {
         BookingPeriod period = new BookingPeriod(start, end);
 
         // Then
-        assertEquals(start, period.start());
-        assertEquals(end, period.end());
+        assertEquals(start, period.startTime());
+        assertEquals(end, period.endTime());
     }
 
     @Test
