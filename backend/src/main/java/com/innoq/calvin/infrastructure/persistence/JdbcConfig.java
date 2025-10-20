@@ -1,5 +1,7 @@
 package com.innoq.calvin.infrastructure.persistence;
 
+import com.innoq.calvin.infrastructure.persistence.converters.BookingIdReadingConverter;
+import com.innoq.calvin.infrastructure.persistence.converters.BookingIdWritingConverter;
 import com.innoq.calvin.infrastructure.persistence.converters.EmployeeIdReadingConverter;
 import com.innoq.calvin.infrastructure.persistence.converters.EmployeeIdWritingConverter;
 import com.innoq.calvin.infrastructure.persistence.converters.RoomIdReadingConverter;
@@ -18,6 +20,8 @@ public class JdbcConfig extends AbstractJdbcConfiguration {
     @Override
     protected List<Object> userConverters() {
         return Arrays.asList(
+            new BookingIdReadingConverter(),
+            new BookingIdWritingConverter(),
             new RoomIdReadingConverter(),
             new RoomIdWritingConverter(),
             new EmployeeIdReadingConverter(),

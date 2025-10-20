@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
-import java.util.UUID;
+import java.util.Set;
 
 /**
  * Use case for booking a room.
@@ -17,9 +17,11 @@ import java.util.UUID;
 public class BookRoomUseCase {
 
     private final RoomRepository roomRepository;
+    private final BookingRepository bookingRepository;
 
-    public BookRoomUseCase(RoomRepository roomRepository) {
+    public BookRoomUseCase(RoomRepository roomRepository, BookingRepository bookingRepository) {
         this.roomRepository = Objects.requireNonNull(roomRepository, "RoomRepository must not be null");
+        this.bookingRepository = Objects.requireNonNull(bookingRepository, "BookingRepository must not be null");
     }
 
     /**
@@ -32,7 +34,7 @@ public class BookRoomUseCase {
      * @throws RoomNotFoundException      if the room does not exist
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
-    public UUID bookRoom(RoomId roomId, EmployeeId employeeId, BookingPeriod period) {
+    public BookingId bookRoom(RoomId roomId, EmployeeId employeeId, BookingPeriod period) {
         Objects.requireNonNull(roomId, "Room ID must not be null");
         Objects.requireNonNull(employeeId, "Employee ID must not be null");
         Objects.requireNonNull(period, "Booking period must not be null");
@@ -41,12 +43,15 @@ public class BookRoomUseCase {
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> new RoomNotFoundException(roomId));
 
-        // Book room (validates availability internally)
-        UUID bookingId = room.bookRoom(employeeId, period);
+        // Load existing bookings for this room
+        Set<Booking> existingBookings = bookingRepository.findByRoomId(roomId);
 
-        // Save room with new booking
-        roomRepository.save(room);
+        // Book room (validates availability internally and creates new booking)
+        Booking newBooking = room.bookRoom(existingBookings, employeeId, period);
 
-        return bookingId;
+        // Save new booking
+        bookingRepository.save(newBooking);
+
+        return newBooking.id();
     }
 }
