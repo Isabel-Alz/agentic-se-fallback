@@ -1,9 +1,9 @@
 /**
- * Placeholder booking API for early integration.
- * This module simulates creating a booking and can be replaced with a real API later.
+ * Booking API for Calvin prototype.
+ * This module handles booking operations including creation and retrieval.
  */
 
-import type { BookingTimeSlot } from '@/types/booking';
+import type { BookingTimeSlot, EmployeeBooking } from '@/types/booking';
 import type { Room } from '@/types/location';
 
 export interface ApiContext {
@@ -33,13 +33,6 @@ export interface ApiErrorResponse {
   error: string;
   message: string;
   timestamp: string;
-}
-
-/**
- * Simulate network latency
- */
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export type RoomAvailability = 'available' | 'unavailable';
@@ -167,5 +160,47 @@ export async function createBooking(input: CreateBookingInput, ctx: ApiContext):
       throw error;
     }
     throw new Error('Ein unerwarteter Fehler ist aufgetreten');
+  }
+}
+
+/**
+ * Fetches all bookings for the current user from the backend API.
+ * TODO: Backend will filter by authenticated user from auth token
+ *
+ * @param ctx - API context containing the username
+ * @returns Array of employee bookings
+ * @throws Error with API error message on failure
+ */
+export async function fetchEmployeeBookings(ctx: ApiContext): Promise<EmployeeBooking[]> {
+  const apiUrl = `http://localhost:8080/api/bookings`;
+
+  console.log(`GET ${apiUrl} User:${ctx.username}`);
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    // Handle non-2xx responses
+    if (!response.ok) {
+      console.error(`Failed to fetch employee bookings: HTTP ${response.status}`);
+      throw new Error(`Fehler beim Laden der Buchungen: HTTP ${response.status}`);
+    }
+
+    // Parse successful response
+    const data: EmployeeBooking[] = await response.json();
+    console.log('Employee bookings fetched:', data);
+
+    return data;
+  } catch (error) {
+    // Network error or parsing error
+    console.error('Error fetching employee bookings:', error);
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error('Ein unerwarteter Fehler ist aufgetreten beim Laden der Buchungen');
   }
 }
