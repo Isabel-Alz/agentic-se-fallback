@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-CalvinApplication<calvin>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.innoq.calvin.CalvinApplication",
+            "projectName": "calvin",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

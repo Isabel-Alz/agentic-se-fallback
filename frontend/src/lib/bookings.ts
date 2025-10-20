@@ -42,31 +42,61 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export type RoomAvailability = 'available' | 'partially' | 'unavailable';
+export type RoomAvailability = 'available' | 'unavailable';
 
 /**
- * Simulated API fetch for room availability.
- * Uses checksum-based logic instead of text-based matching.
+ * Backend response for room availability check.
+ */
+interface RoomAvailabilityResponse {
+  roomId: string;
+  period: {
+    startTime: string;
+    endTime: string;
+  };
+  availabilityStatus: 'AVAILABLE' | 'UNAVAILABLE';
+}
+
+/**
+ * Fetches room availability from the backend API.
+ * Checks if a room is available for a given date and time slot.
  */
 export async function fetchRoomAvailability(room: Room, date: Date, ctx: ApiContext, timeSlot?: BookingTimeSlot): Promise<RoomAvailability> {
-  // Log simulated API call
-  const dateStr = date.toISOString().split('T')[0];
-  const slotStr = timeSlot ? `${timeSlot.start}-${timeSlot.end}` : 'all-day';
-  console.log(`GET bookings-service/availabilities/${room.id}?date=${dateStr}&slot=${slotStr} User:${ctx.username}`);
+  // Convert date + timeSlot to ISO-8601 DateTime strings
+  const dateStr = date.toISOString().split('T')[0]; // YYYY-MM-DD
+  const startTime = timeSlot ? `${dateStr}T${timeSlot.start}:00` : `${dateStr}T00:00:00`;
+  const endTime = timeSlot ? `${dateStr}T${timeSlot.end}:00` : `${dateStr}T23:59:59`;
 
-  // Simulate network delay
-  await delay(200 + Math.random() * 300);
+  const apiUrl = `http://localhost:8080/api/rooms/${room.id}/availability?startTime=${encodeURIComponent(startTime)}&endTime=${encodeURIComponent(endTime)}`;
 
-  // Mock logic based on room ID checksum and day of week
-  const dayOfWeek = date.getDay();
-  const checksum = room.id.split('').reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  console.log(`GET ${apiUrl} User:${ctx.username}`);
 
-  const score = checksum + dayOfWeek;
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
 
-  if (score % 3 === 0) return 'unavailable';
-  if (score % 2 === 0) return 'partially';
+    // Handle non-2xx responses
+    if (!response.ok) {
+      console.error(`Failed to fetch room availability: HTTP ${response.status}`);
+      // Fail-safe: return unavailable on error
+      return 'unavailable';
+    }
 
-  return 'available';
+    // Parse successful response
+    const data: RoomAvailabilityResponse = await response.json();
+    console.log('Room availability fetched:', data);
+
+    // Map backend status to frontend type
+    return data.availabilityStatus === 'AVAILABLE' ? 'available' : 'unavailable';
+  } catch (error) {
+    // Network error or parsing error
+    console.error('Error fetching room availability:', error);
+    // Fail-safe: return unavailable on error
+    return 'unavailable';
+  }
 }
 
 /**
