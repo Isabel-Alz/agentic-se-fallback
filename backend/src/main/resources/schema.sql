@@ -1,7 +1,7 @@
 -- Create room table
 CREATE TABLE ROOM (
     ID VARCHAR(255) PRIMARY KEY,
-    VERSION INT NOT NULL DEFAULT 0
+    VERSION INT NOT NULL DEFAULT 1
 );
 
 -- Create booking table

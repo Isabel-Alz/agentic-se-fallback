@@ -246,7 +246,7 @@ class SpringDataJdbcRoomRepositoryTest {
     @Test
     void shouldRetrieveExistingRoomFromMigrationScript() {
         // Given - Room from V1__create_room_and_booking_tables.sql
-        RoomId existingRoomId = new RoomId("meeting-room-1");
+        RoomId existingRoomId = new RoomId("koeln-empfang");
 
         // When
         Optional<Room> retrievedRoom = roomRepository.findById(existingRoomId);
