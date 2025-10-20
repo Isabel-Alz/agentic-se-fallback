@@ -16,7 +16,9 @@
 				"esbenp.prettier-vscode",
 				"EditorConfig.EditorConfig",
 				"DavidAnson.vscode-markdownlint",
-				"bierner.markdown-mermaid"
+				"bierner.markdown-mermaid",
+				"vscjava.vscode-java-pack",
+				"vmware.vscode-boot-dev-pack"
 			]
 		}
 	},
@@ -30,7 +32,7 @@
 	// "features": {},
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	"forwardPorts": [],
+	"forwardPorts": [5173, 8080],
 
 	//"containerEnv": {
 		//"ANTHROPIC_API_KEY": "1234"
