@@ -9,13 +9,16 @@
  * <ul>
  *   <li><b>REST Controller:</b>
  *     <ul>
- *       <li>{@link com.innoq.calvin.infrastructure.web.booking.BookingController} - POST /api/rooms/{roomId}/bookings</li>
+ *       <li>{@link com.innoq.calvin.infrastructure.web.booking.RoomController} - POST /api/rooms/{roomId}/book, GET /api/rooms/{roomId}/availability</li>
+ *       <li>{@link com.innoq.calvin.infrastructure.web.booking.BookingController} - GET /api/bookings</li>
  *     </ul>
  *   </li>
  *   <li><b>DTOs (Data Transfer Objects):</b>
  *     <ul>
  *       <li>{@link com.innoq.calvin.infrastructure.web.booking.BookRoomRequest} - Request Body für Raumbuchung</li>
  *       <li>{@link com.innoq.calvin.infrastructure.web.booking.BookingResponse} - Response mit Buchungsdetails</li>
+ *       <li>{@link com.innoq.calvin.infrastructure.web.booking.BookingListResponse} - Response mit Buchungsliste</li>
+ *       <li>{@link com.innoq.calvin.infrastructure.web.booking.RoomAvailabilityResponse} - Response mit Raumverfügbarkeit</li>
  *     </ul>
  *   </li>
  *   <li><b>Exception Handler:</b>
@@ -25,8 +28,8 @@
  *   </li>
  * </ul>
  *
- * <h2>API Endpoint</h2>
- * <h3>POST /api/rooms/{roomId}/bookings</h3>
+ * <h2>API Endpoints</h2>
+ * <h3>POST /api/rooms/{roomId}/book</h3>
  * <p><b>Erstellt eine neue Raumbuchung</b></p>
  *
  * <p><b>Request Body:</b></p>
@@ -45,6 +48,12 @@
  *   <li>404 Not Found - Raum existiert nicht</li>
  *   <li>409 Conflict - Raum nicht verfügbar (Doppelbuchung)</li>
  * </ul>
+ *
+ * <h3>GET /api/rooms/{roomId}/availability</h3>
+ * <p><b>Prüft die Verfügbarkeit eines Raums für einen bestimmten Zeitraum</b></p>
+ *
+ * <h3>GET /api/bookings</h3>
+ * <p><b>Listet alle Buchungen auf</b></p>
  *
  * <h2>Error Handling</h2>
  * Der {@link com.innoq.calvin.infrastructure.web.booking.BookingExceptionHandler} fängt
@@ -67,6 +76,7 @@
  * Alle Felder, Parameter und Rückgabewerte in diesem Package sind standardmäßig non-null.
  * Verwende {@link org.springframework.lang.Nullable @Nullable} für explizit optionale Werte.
  *
+ * @see com.innoq.calvin.infrastructure.web.booking.RoomController
  * @see com.innoq.calvin.infrastructure.web.booking.BookingController
  * @see com.innoq.calvin.infrastructure.web.booking.BookingExceptionHandler
  */

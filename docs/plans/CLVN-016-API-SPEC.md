@@ -7,7 +7,7 @@ created-at: 2025-10-17
 
 ## Endpoint
 
-### POST /api/rooms/{roomId}/bookings
+### POST /api/rooms/{roomId}/book
 
 Erstellt eine neue Buchung für einen bestimmten Raum.
 
@@ -94,7 +94,7 @@ Mögliche Validierungsfehler:
 
 **Request:**
 ```bash
-POST /api/rooms/meeting-room-1/bookings
+POST /api/rooms/meeting-room-1/book
 Content-Type: application/json
 
 {
@@ -120,7 +120,7 @@ Content-Type: application/json
 
 **Request:**
 ```bash
-POST /api/rooms/meeting-room-1/bookings
+POST /api/rooms/meeting-room-1/book
 Content-Type: application/json
 
 {
@@ -145,7 +145,7 @@ Content-Type: application/json
 
 **Request:**
 ```bash
-POST /api/rooms/meeting-room-1/bookings
+POST /api/rooms/meeting-room-1/book
 Content-Type: application/json
 
 {
