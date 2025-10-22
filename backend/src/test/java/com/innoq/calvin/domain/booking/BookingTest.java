@@ -51,10 +51,6 @@ class BookingTest {
         assertEquals(0, booking.version());
     }
 
-    // Note: Null-safety is now enforced by @NonNullApi on package level
-    // These runtime null checks are no longer necessary as the IDE and compiler
-    // will warn about potential null violations at compile time
-
     @Test
     void shouldProvideAccessToEmployeeId() {
         // Given
