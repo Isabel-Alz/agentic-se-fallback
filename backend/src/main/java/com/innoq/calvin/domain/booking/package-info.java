@@ -41,8 +41,17 @@
  *   <li>Application Layer</li>
  * </ul>
  *
+ * <h2>Null-Safety</h2>
+ * Alle Felder, Parameter und Rückgabewerte in diesem Package sind standardmäßig non-null.
+ * Verwende {@link org.springframework.lang.Nullable @Nullable} für explizit optionale Werte.
+ *
  * @see com.innoq.calvin.domain.booking.Room
  * @see com.innoq.calvin.domain.booking.Booking
  * @see com.innoq.calvin.domain.booking.BookingPeriod
  */
+@NonNullApi
+@NonNullFields
 package com.innoq.calvin.domain.booking;
+
+import org.springframework.lang.NonNullApi;
+import org.springframework.lang.NonNullFields;

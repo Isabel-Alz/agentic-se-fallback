@@ -4,7 +4,6 @@ import com.innoq.calvin.domain.booking.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -19,7 +18,7 @@ public class BookRoomUseCase {
     private final RoomRepository roomRepository;
 
     public BookRoomUseCase(RoomRepository roomRepository) {
-        this.roomRepository = Objects.requireNonNull(roomRepository, "RoomRepository must not be null");
+        this.roomRepository = roomRepository;
     }
 
     /**
@@ -33,10 +32,6 @@ public class BookRoomUseCase {
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
     public UUID bookRoom(RoomId roomId, EmployeeId employeeId, BookingPeriod period) {
-        Objects.requireNonNull(roomId, "Room ID must not be null");
-        Objects.requireNonNull(employeeId, "Employee ID must not be null");
-        Objects.requireNonNull(period, "Booking period must not be null");
-
         // Load room
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> new RoomNotFoundException(roomId));

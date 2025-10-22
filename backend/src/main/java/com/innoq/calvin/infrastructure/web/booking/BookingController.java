@@ -13,7 +13,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -31,8 +30,8 @@ public class BookingController {
         BookRoomUseCase bookRoomUseCase,
         CheckRoomAvailabilityUseCase checkRoomAvailabilityUseCase
     ) {
-        this.bookRoomUseCase = Objects.requireNonNull(bookRoomUseCase, "BookRoomUseCase must not be null");
-        this.checkRoomAvailabilityUseCase = Objects.requireNonNull(checkRoomAvailabilityUseCase, "CheckRoomAvailabilityUseCase must not be null");
+        this.bookRoomUseCase = bookRoomUseCase;
+        this.checkRoomAvailabilityUseCase = checkRoomAvailabilityUseCase;
     }
 
     /**

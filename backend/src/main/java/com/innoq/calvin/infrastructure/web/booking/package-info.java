@@ -63,7 +63,16 @@
  *   <li>Jackson (für JSON-Serialisierung)</li>
  * </ul>
  *
+ * <h2>Null-Safety</h2>
+ * Alle Felder, Parameter und Rückgabewerte in diesem Package sind standardmäßig non-null.
+ * Verwende {@link org.springframework.lang.Nullable @Nullable} für explizit optionale Werte.
+ *
  * @see com.innoq.calvin.infrastructure.web.booking.BookingController
  * @see com.innoq.calvin.infrastructure.web.booking.BookingExceptionHandler
  */
+@NonNullApi
+@NonNullFields
 package com.innoq.calvin.infrastructure.web.booking;
+
+import org.springframework.lang.NonNullApi;
+import org.springframework.lang.NonNullFields;

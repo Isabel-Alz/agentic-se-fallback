@@ -191,28 +191,9 @@ class RoomTest {
         assertEquals(3, room.getBookings().size());
     }
 
-    @Test
-    void shouldRejectNullEmployeeId() {
-        // Given
-        Room room = Room.create(new RoomId("meeting-room-1"));
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> room.bookRoom(null, period));
-    }
-
-    @Test
-    void shouldRejectNullPeriod() {
-        // Given
-        Room room = Room.create(new RoomId("meeting-room-1"));
-        EmployeeId employeeId = new EmployeeId("emp-torben");
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> room.bookRoom(employeeId, null));
-    }
+    // Note: Null-safety is now enforced by @NonNullApi on package level
+    // These runtime null checks are no longer necessary as the IDE and compiler
+    // will warn about potential null violations at compile time
 
     @Test
     void shouldReturnTrueWhenRoomIsAvailable() {

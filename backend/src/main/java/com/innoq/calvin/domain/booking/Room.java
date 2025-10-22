@@ -4,11 +4,9 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.relational.core.mapping.MappedCollection;
-import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -25,7 +23,7 @@ public class Room {
     private int version;
 
     private Room(RoomId id, Set<Booking> bookings) {
-        this.id = Objects.requireNonNull(id, "Room ID must not be null");
+        this.id = id;
         this.bookings = new HashSet<>(bookings);
     }
 
@@ -50,9 +48,6 @@ public class Room {
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
     public UUID bookRoom(EmployeeId employeeId, BookingPeriod period) {
-        Objects.requireNonNull(employeeId, "Employee ID must not be null");
-        Objects.requireNonNull(period, "Booking period must not be null");
-
         // Check availability
         if (!isAvailable(period)) {
             throw new RoomNotAvailableException(this.id, period);

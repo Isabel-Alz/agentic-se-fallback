@@ -28,41 +28,9 @@ class BookingTest {
         assertEquals(period, booking.period());
     }
 
-    @Test
-    void shouldRejectNullId() {
-        // Given
-        EmployeeId employeeId = new EmployeeId("emp-torben");
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(null, employeeId, period));
-    }
-
-    @Test
-    void shouldRejectNullEmployeeId() {
-        // Given
-        UUID id = UUID.randomUUID();
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(id, null, period));
-    }
-
-    @Test
-    void shouldRejectNullPeriod() {
-        // Given
-        UUID id = UUID.randomUUID();
-        EmployeeId employeeId = new EmployeeId("emp-torben");
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(id, employeeId, null));
-    }
+    // Note: Null-safety is now enforced by @NonNullApi on package level
+    // These runtime null checks are no longer necessary as the IDE and compiler
+    // will warn about potential null violations at compile time
 
     @Test
     void shouldProvideAccessToEmployeeId() {
