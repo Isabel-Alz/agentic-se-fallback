@@ -3,12 +3,8 @@ package com.innoq.calvin.domain.booking;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
-import org.springframework.data.relational.core.mapping.MappedCollection;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
 @AggregateRoot
 public class Room {
@@ -16,68 +12,51 @@ public class Room {
     @Id
     private final RoomId id;
 
-    @MappedCollection(idColumn = "ROOM_ID")
-    private final Set<Booking> bookings;
-
     @Version
     private int version;
 
-    private Room(RoomId id, Set<Booking> bookings) {
+    private Room(RoomId id) {
         this.id = id;
-        this.bookings = new HashSet<>(bookings);
     }
 
     /**
-     * Factory method to create a new room without any bookings.
+     * Factory method to create a new room.
      *
      * @param id the unique identifier for the room
      * @return a new Room instance
      */
     public static Room create(RoomId id) {
-        return new Room(id, new HashSet<>());
+        return new Room(id);
     }
 
     /**
-     * Books the room for the specified employee and period.
-     * Checks for availability and throws an exception if the room is already booked
-     * for an overlapping time period.
+     * Validates if the room can be booked for the specified period.
+     * Throws an exception if the room is already booked for an overlapping time period.
      *
-     * @param employeeId the ID of the employee making the booking
-     * @param period     the time period for the booking
-     * @return the ID of the newly created booking
+     * @param existingBookings the current bookings for this room
+     * @param period           the time period for the booking
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
-    public UUID bookRoom(EmployeeId employeeId, BookingPeriod period) {
-        // Check availability
-        if (!isAvailable(period)) {
+    public void validateAvailability(Set<Booking> existingBookings, BookingPeriod period) {
+        if (!isAvailable(existingBookings, period)) {
             throw new RoomNotAvailableException(this.id, period);
         }
-
-        // Create new booking
-        UUID bookingId = UUID.randomUUID();
-        Booking newBooking = new Booking(bookingId, employeeId, period);
-        bookings.add(newBooking);
-
-        return bookingId;
     }
 
     /**
      * Checks if the room is available for the given period.
      * The room is available if no existing bookings overlap with the requested period.
      *
-     * @param requestedPeriod the period to check
+     * @param existingBookings the current bookings for this room
+     * @param requestedPeriod  the period to check
      * @return true if the room is available, false otherwise
      */
-    public boolean isAvailable(BookingPeriod requestedPeriod) {
-        return bookings.stream()
+    public boolean isAvailable(Set<Booking> existingBookings, BookingPeriod requestedPeriod) {
+        return existingBookings.stream()
             .noneMatch(booking -> booking.period().overlapsWith(requestedPeriod));
     }
 
     public RoomId getId() {
         return id;
-    }
-
-    public Set<Booking> getBookings() {
-        return Collections.unmodifiableSet(bookings);
     }
 }

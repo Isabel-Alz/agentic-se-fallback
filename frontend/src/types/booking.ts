@@ -31,3 +31,15 @@ export interface BookingState {
   isLoading: boolean;
   error: string | null;
 }
+
+/**
+ * Employee booking from backend API
+ * Represents a booking for a specific employee
+ */
+export interface EmployeeBooking {
+  bookingId: string;
+  roomId: string;
+  employeeId: string;
+  startTime: string; // ISO-8601 DateTime string
+  endTime: string;   // ISO-8601 DateTime string
+}

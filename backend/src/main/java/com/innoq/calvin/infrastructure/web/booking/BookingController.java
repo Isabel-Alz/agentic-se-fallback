@@ -2,6 +2,7 @@ package com.innoq.calvin.infrastructure.web.booking;
 
 import com.innoq.calvin.application.booking.BookRoomUseCase;
 import com.innoq.calvin.application.booking.CheckRoomAvailabilityUseCase;
+import com.innoq.calvin.domain.booking.BookingId;
 import com.innoq.calvin.domain.booking.BookingPeriod;
 import com.innoq.calvin.domain.booking.EmployeeId;
 import com.innoq.calvin.domain.booking.RoomId;
@@ -13,7 +14,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 /**
  * REST controller for room bookings.
@@ -52,11 +52,11 @@ public class BookingController {
         BookingPeriod period = new BookingPeriod(request.startTime(), request.endTime());
 
         // Execute use case
-        UUID bookingId = bookRoomUseCase.bookRoom(domainRoomId, employeeId, period);
+        BookingId bookingId = bookRoomUseCase.bookRoom(domainRoomId, employeeId, period);
 
         // Create response
         BookingResponse response = new BookingResponse(
-            bookingId,
+            bookingId.value(),
             roomId,
             request.employeeId(),
             request.startTime(),
@@ -97,4 +97,5 @@ public class BookingController {
 
         return ResponseEntity.ok(response);
     }
+
 }

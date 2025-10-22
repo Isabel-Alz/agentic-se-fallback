@@ -1,9 +1,12 @@
 package com.innoq.calvin.application.booking;
 
+import com.innoq.calvin.domain.booking.Booking;
 import com.innoq.calvin.domain.booking.BookingPeriod;
 import com.innoq.calvin.domain.booking.Room;
 import com.innoq.calvin.domain.booking.RoomId;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
 
 /**
  * Use case for checking room availability for a given time period.
@@ -12,9 +15,14 @@ import org.springframework.stereotype.Service;
 public class CheckRoomAvailabilityUseCase {
 
     private final RoomRepository roomRepository;
+    private final BookingRepository bookingRepository;
 
-    public CheckRoomAvailabilityUseCase(RoomRepository roomRepository) {
+    public CheckRoomAvailabilityUseCase(
+        RoomRepository roomRepository,
+        BookingRepository bookingRepository
+    ) {
         this.roomRepository = roomRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     /**
@@ -29,6 +37,7 @@ public class CheckRoomAvailabilityUseCase {
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> new RoomNotFoundException(roomId));
 
-        return room.isAvailable(period);
+        Set<Booking> existingBookings = bookingRepository.findByRoomId(roomId);
+        return room.isAvailable(existingBookings, period);
     }
 }
