@@ -13,7 +13,7 @@ public record Booking(
     @Id BookingId id,
     RoomId roomId,
     EmployeeId employeeId,
-    @Embedded.Nullable BookingPeriod period,
+    @Embedded.Empty BookingPeriod period,
     @Version int version
 ) {
 
