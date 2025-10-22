@@ -124,7 +124,7 @@ export async function createBooking(input: CreateBookingInput, ctx: ApiContext):
     endTime,
   };
 
-  const apiUrl = `http://localhost:8080/api/rooms/${input.resourceId}/bookings`;
+  const apiUrl = `http://localhost:8080/api/rooms/${input.resourceId}/book`;
 
   console.log(`POST ${apiUrl}`, requestBody);
 
