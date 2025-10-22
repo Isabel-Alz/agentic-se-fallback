@@ -71,13 +71,13 @@ class SpringDataJdbcRoomRepositoryTest {
 
     @Test
     void shouldFindExistingRoomFromSchema() {
-        // Given - Room "meeting-room-1" is inserted by schema.sql
+        // Given - Room "koeln-empfang" is inserted by schema.sql
 
         // When
-        Optional<Room> retrievedRoom = roomRepository.findById(new RoomId("meeting-room-1"));
+        Optional<Room> retrievedRoom = roomRepository.findById(new RoomId("koeln-empfang"));
 
         // Then
         assertThat(retrievedRoom).isPresent();
-        assertThat(retrievedRoom.get().getId()).isEqualTo(new RoomId("meeting-room-1"));
+        assertThat(retrievedRoom.get().getId()).isEqualTo(new RoomId("koeln-empfang"));
     }
 }
