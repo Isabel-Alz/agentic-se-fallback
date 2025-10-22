@@ -73,8 +73,17 @@
  *   <li>Flyway</li>
  * </ul>
  *
+ * <h2>Null-Safety</h2>
+ * Alle Felder, Parameter und Rückgabewerte in diesem Package sind standardmäßig non-null.
+ * Verwende {@link org.springframework.lang.Nullable @Nullable} für explizit optionale Werte.
+ *
  * @see com.innoq.calvin.infrastructure.persistence.SpringDataJdbcRoomRepository
  * @see com.innoq.calvin.infrastructure.persistence.JdbcConfig
  * @see com.innoq.calvin.infrastructure.persistence.converters
  */
+@NonNullApi
+@NonNullFields
 package com.innoq.calvin.infrastructure.persistence;
+
+import org.springframework.lang.NonNullApi;
+import org.springframework.lang.NonNullFields;

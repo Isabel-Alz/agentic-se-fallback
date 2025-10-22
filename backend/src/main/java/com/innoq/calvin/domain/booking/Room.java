@@ -4,7 +4,6 @@ import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
 
-import java.util.Objects;
 import java.util.Set;
 
 @AggregateRoot
@@ -17,7 +16,7 @@ public class Room {
     private int version;
 
     private Room(RoomId id) {
-        this.id = Objects.requireNonNull(id, "Room ID must not be null");
+        this.id = id;
     }
 
     /**
@@ -39,9 +38,6 @@ public class Room {
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
     public void validateAvailability(Set<Booking> existingBookings, BookingPeriod period) {
-        Objects.requireNonNull(existingBookings, "Existing bookings must not be null");
-        Objects.requireNonNull(period, "Booking period must not be null");
-
         if (!isAvailable(existingBookings, period)) {
             throw new RoomNotAvailableException(this.id, period);
         }
@@ -56,9 +52,6 @@ public class Room {
      * @return true if the room is available, false otherwise
      */
     public boolean isAvailable(Set<Booking> existingBookings, BookingPeriod requestedPeriod) {
-        Objects.requireNonNull(existingBookings, "Existing bookings must not be null");
-        Objects.requireNonNull(requestedPeriod, "Requested period must not be null");
-
         return existingBookings.stream()
             .noneMatch(booking -> booking.period().overlapsWith(requestedPeriod));
     }

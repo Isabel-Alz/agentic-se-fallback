@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Objects;
 
 /**
  * REST controller for booking list operations.
@@ -20,7 +19,7 @@ public class BookingListController {
     private final ListBookingsUseCase listBookingsUseCase;
 
     public BookingListController(ListBookingsUseCase listBookingsUseCase) {
-        this.listBookingsUseCase = Objects.requireNonNull(listBookingsUseCase, "ListBookingsUseCase must not be null");
+        this.listBookingsUseCase = listBookingsUseCase;
     }
 
     /**

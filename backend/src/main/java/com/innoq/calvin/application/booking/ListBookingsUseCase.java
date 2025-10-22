@@ -7,7 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Use case for listing all bookings.
@@ -21,7 +20,7 @@ public class ListBookingsUseCase {
     private final BookingRepository bookingRepository;
 
     public ListBookingsUseCase(BookingRepository bookingRepository) {
-        this.bookingRepository = Objects.requireNonNull(bookingRepository, "BookingRepository must not be null");
+        this.bookingRepository = bookingRepository;
     }
 
     /**

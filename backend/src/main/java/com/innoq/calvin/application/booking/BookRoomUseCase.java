@@ -5,7 +5,6 @@ import org.jmolecules.ddd.annotation.Service;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -22,8 +21,8 @@ public class BookRoomUseCase {
     private final BookingRepository bookingRepository;
 
     public BookRoomUseCase(RoomRepository roomRepository, BookingRepository bookingRepository) {
-        this.roomRepository = Objects.requireNonNull(roomRepository, "RoomRepository must not be null");
-        this.bookingRepository = Objects.requireNonNull(bookingRepository, "BookingRepository must not be null");
+        this.roomRepository = roomRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     /**
@@ -37,10 +36,6 @@ public class BookRoomUseCase {
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
     public BookingId bookRoom(RoomId roomId, EmployeeId employeeId, BookingPeriod period) {
-        Objects.requireNonNull(roomId, "Room ID must not be null");
-        Objects.requireNonNull(employeeId, "Employee ID must not be null");
-        Objects.requireNonNull(period, "Booking period must not be null");
-
         // Load room
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> new RoomNotFoundException(roomId));

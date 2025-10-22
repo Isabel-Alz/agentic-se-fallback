@@ -1,12 +1,9 @@
 package com.innoq.calvin.domain.booking;
 
-import java.util.Objects;
-
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.relational.core.mapping.Embedded;
-import org.springframework.lang.NonNull;
 
 import lombok.With;
 
@@ -14,18 +11,11 @@ import lombok.With;
 @With(lombok.AccessLevel.PRIVATE)
 public record Booking(
     @Id BookingId id,
-    @NonNull RoomId roomId,
-    @NonNull EmployeeId employeeId,
-    @NonNull @Embedded.Nullable BookingPeriod period,
+    RoomId roomId,
+    EmployeeId employeeId,
+    @Embedded.Empty BookingPeriod period,
     @Version int version
 ) {
-
-    public Booking {
-        Objects.requireNonNull(id, "Booking ID must not be null");
-        Objects.requireNonNull(roomId, "Room ID must not be null");
-        Objects.requireNonNull(employeeId, "Employee ID must not be null");
-        Objects.requireNonNull(period, "Booking period must not be null");
-    }
 
     /**
      * Factory method to create a new booking.

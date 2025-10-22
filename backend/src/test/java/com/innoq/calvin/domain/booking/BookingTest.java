@@ -52,59 +52,6 @@ class BookingTest {
     }
 
     @Test
-    void shouldRejectNullId() {
-        // Given
-        RoomId roomId = new RoomId("meeting-room-1");
-        EmployeeId employeeId = new EmployeeId("emp-torben");
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(null, roomId, employeeId, period, 0));
-    }
-
-    @Test
-    void shouldRejectNullRoomId() {
-        // Given
-        BookingId id = BookingId.generate();
-        EmployeeId employeeId = new EmployeeId("emp-torben");
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(id, null, employeeId, period, 0));
-    }
-
-    @Test
-    void shouldRejectNullEmployeeId() {
-        // Given
-        BookingId id = BookingId.generate();
-        RoomId roomId = new RoomId("meeting-room-1");
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(id, roomId, null, period, 0));
-    }
-
-    @Test
-    void shouldRejectNullPeriod() {
-        // Given
-        BookingId id = BookingId.generate();
-        RoomId roomId = new RoomId("meeting-room-1");
-        EmployeeId employeeId = new EmployeeId("emp-torben");
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> new Booking(id, roomId, employeeId, null, 0));
-    }
-
-    @Test
     void shouldProvideAccessToEmployeeId() {
         // Given
         Booking booking = Booking.create(

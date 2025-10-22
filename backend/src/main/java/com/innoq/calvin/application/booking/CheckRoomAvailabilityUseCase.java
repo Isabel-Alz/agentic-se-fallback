@@ -6,7 +6,6 @@ import com.innoq.calvin.domain.booking.Room;
 import com.innoq.calvin.domain.booking.RoomId;
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -22,8 +21,8 @@ public class CheckRoomAvailabilityUseCase {
         RoomRepository roomRepository,
         BookingRepository bookingRepository
     ) {
-        this.roomRepository = Objects.requireNonNull(roomRepository, "RoomRepository must not be null");
-        this.bookingRepository = Objects.requireNonNull(bookingRepository, "BookingRepository must not be null");
+        this.roomRepository = roomRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     /**
@@ -35,9 +34,6 @@ public class CheckRoomAvailabilityUseCase {
      * @throws RoomNotFoundException if the room does not exist
      */
     public boolean checkAvailability(RoomId roomId, BookingPeriod period) {
-        Objects.requireNonNull(roomId, "Room ID must not be null");
-        Objects.requireNonNull(period, "Booking period must not be null");
-
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> new RoomNotFoundException(roomId));
 

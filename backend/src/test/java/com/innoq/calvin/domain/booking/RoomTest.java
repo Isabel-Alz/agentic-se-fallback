@@ -200,29 +200,6 @@ class RoomTest {
     }
 
     @Test
-    void shouldRejectNullExistingBookings() {
-        // Given
-        Room room = Room.create(new RoomId("meeting-room-1"));
-        BookingPeriod period = new BookingPeriod(
-            LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
-        );
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> room.validateAvailability(null, period));
-    }
-
-    @Test
-    void shouldRejectNullPeriod() {
-        // Given
-        Room room = Room.create(new RoomId("meeting-room-1"));
-        Set<Booking> existingBookings = new HashSet<>();
-
-        // When & Then
-        assertThrows(NullPointerException.class, () -> room.validateAvailability(existingBookings, null));
-    }
-
-    @Test
     void shouldReturnTrueWhenRoomIsAvailableWithEmptyBookings() {
         // Given
         Room room = Room.create(new RoomId("meeting-room-1"));
