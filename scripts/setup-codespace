@@ -12,3 +12,5 @@ npm install -g @anthropic-ai/claude-code
 
 sudo apt update
 sudo apt install gh
+
+cd / && curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/nektos/act/master/install.sh | sudo bash
