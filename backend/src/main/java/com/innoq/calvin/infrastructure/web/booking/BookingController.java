@@ -37,7 +37,8 @@ public class BookingController {
                 booking.roomId().value(),
                 booking.employeeId().value(),
                 booking.period().startTime(),
-                booking.period().endTime()
+                booking.period().endTime(),
+                booking.meetingTitle()
             ))
             .toList();
 

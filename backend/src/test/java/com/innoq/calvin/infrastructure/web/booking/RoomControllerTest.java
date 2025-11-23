@@ -44,10 +44,11 @@ class RoomControllerTest {
         BookRoomRequest request = new BookRoomRequest(
             "emp-torben",
             LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            "Sprint Planning"
         );
 
-        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class), any(String.class)))
             .thenReturn(bookingId);
 
         // When & Then
@@ -60,6 +61,7 @@ class RoomControllerTest {
             .andExpect(jsonPath("$.employeeId").value("emp-torben"))
             .andExpect(jsonPath("$.startTime").value("2025-10-17T10:00:00"))
             .andExpect(jsonPath("$.endTime").value("2025-10-17T12:00:00"))
+            .andExpect(jsonPath("$.meetingTitle").value("Sprint Planning"))
             .andExpect(jsonPath("$.status").value("CONFIRMED"));
 
         verify(bookRoomUseCase).bookRoom(
@@ -68,7 +70,8 @@ class RoomControllerTest {
             eq(new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            ))
+            )),
+            eq("Sprint Planning")
         );
     }
 
@@ -79,10 +82,11 @@ class RoomControllerTest {
         BookRoomRequest request = new BookRoomRequest(
             "emp-torben",
             LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            "Team Meeting"
         );
 
-        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class), any(String.class)))
             .thenThrow(new RoomNotFoundException(new RoomId(roomId)));
 
         // When & Then
@@ -101,10 +105,11 @@ class RoomControllerTest {
         BookRoomRequest request = new BookRoomRequest(
             "emp-torben",
             LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            "Daily Standup"
         );
 
-        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class), any(String.class)))
             .thenThrow(new RoomNotAvailableException(
                 new RoomId(roomId),
                 new BookingPeriod(
@@ -129,10 +134,11 @@ class RoomControllerTest {
         BookRoomRequest request = new BookRoomRequest(
             "emp-torben",
             LocalDateTime.of(2025, 10, 17, 12, 0),
-            LocalDateTime.of(2025, 10, 17, 10, 0)
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            "Code Review"
         );
 
-        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class)))
+        when(bookRoomUseCase.bookRoom(any(RoomId.class), any(EmployeeId.class), any(BookingPeriod.class), any(String.class)))
             .thenThrow(new IllegalArgumentException("End time must be after start time"));
 
         // When & Then
@@ -151,7 +157,8 @@ class RoomControllerTest {
         String requestJson = """
             {
                 "startTime": "2025-10-17T10:00:00",
-                "endTime": "2025-10-17T12:00:00"
+                "endTime": "2025-10-17T12:00:00",
+                "meetingTitle": "Team Sync"
             }
             """;
 
@@ -172,7 +179,8 @@ class RoomControllerTest {
         BookRoomRequest request = new BookRoomRequest(
             "",
             LocalDateTime.of(2025, 10, 17, 10, 0),
-            LocalDateTime.of(2025, 10, 17, 12, 0)
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            "Client Meeting"
         );
 
         // When & Then
@@ -192,7 +200,8 @@ class RoomControllerTest {
         String requestJson = """
             {
                 "employeeId": "emp-torben",
-                "endTime": "2025-10-17T12:00:00"
+                "endTime": "2025-10-17T12:00:00",
+                "meetingTitle": "Workshop"
             }
             """;
 
@@ -213,7 +222,8 @@ class RoomControllerTest {
         String requestJson = """
             {
                 "employeeId": "emp-torben",
-                "startTime": "2025-10-17T10:00:00"
+                "startTime": "2025-10-17T10:00:00",
+                "meetingTitle": "Workshop"
             }
             """;
 
@@ -225,6 +235,49 @@ class RoomControllerTest {
             .andExpect(jsonPath("$.error").value("Bad Request"))
             .andExpect(jsonPath("$.message").value("Validation failed"))
             .andExpect(jsonPath("$.fieldErrors.endTime").value("End time is required"));
+    }
+
+    @Test
+    void shouldReturn400WhenMeetingTitleMissing() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        String requestJson = """
+            {
+                "employeeId": "emp-torben",
+                "startTime": "2025-10-17T10:00:00",
+                "endTime": "2025-10-17T12:00:00"
+            }
+            """;
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/book", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestJson))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.meetingTitle").value("Meeting title is required"));
+    }
+
+    @Test
+    void shouldReturn400WhenMeetingTitleIsBlank() throws Exception {
+        // Given
+        String roomId = "meeting-room-1";
+        BookRoomRequest request = new BookRoomRequest(
+            "emp-torben",
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0),
+            ""
+        );
+
+        // When & Then
+        mockMvc.perform(post("/api/rooms/{roomId}/book", roomId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.error").value("Bad Request"))
+            .andExpect(jsonPath("$.message").value("Validation failed"))
+            .andExpect(jsonPath("$.fieldErrors.meetingTitle").value("Meeting title is required"));
     }
 
     @Test
@@ -242,7 +295,8 @@ class RoomControllerTest {
             .andExpect(jsonPath("$.message").value("Validation failed"))
             .andExpect(jsonPath("$.fieldErrors.employeeId").exists())
             .andExpect(jsonPath("$.fieldErrors.startTime").exists())
-            .andExpect(jsonPath("$.fieldErrors.endTime").exists());
+            .andExpect(jsonPath("$.fieldErrors.endTime").exists())
+            .andExpect(jsonPath("$.fieldErrors.meetingTitle").exists());
     }
 
     @Test

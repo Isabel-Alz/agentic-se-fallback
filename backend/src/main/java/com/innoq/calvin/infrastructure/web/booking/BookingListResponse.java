@@ -12,6 +12,7 @@ public record BookingListResponse(
     String roomId,
     String employeeId,
     LocalDateTime startTime,
-    LocalDateTime endTime
+    LocalDateTime endTime,
+    String meetingTitle
 ) {
 }

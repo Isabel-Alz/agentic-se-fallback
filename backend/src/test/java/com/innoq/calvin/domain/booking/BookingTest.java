@@ -18,15 +18,17 @@ class BookingTest {
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
+        String meetingTitle = "Team Sync";
 
         // When
-        Booking booking = new Booking(id, roomId, employeeId, period, 0);
+        Booking booking = new Booking(id, roomId, employeeId, period, meetingTitle, 0);
 
         // Then
         assertEquals(id, booking.id());
         assertEquals(roomId, booking.roomId());
         assertEquals(employeeId, booking.employeeId());
         assertEquals(period, booking.period());
+        assertEquals("Team Sync", booking.meetingTitle());
         assertEquals(0, booking.version());
     }
 
@@ -39,15 +41,17 @@ class BookingTest {
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
+        String meetingTitle = "Sprint Planning";
 
         // When
-        Booking booking = Booking.create(roomId, employeeId, period);
+        Booking booking = Booking.create(roomId, employeeId, period, meetingTitle);
 
         // Then
         assertNotNull(booking.id());
         assertEquals(roomId, booking.roomId());
         assertEquals(employeeId, booking.employeeId());
         assertEquals(period, booking.period());
+        assertEquals("Sprint Planning", booking.meetingTitle());
         assertEquals(0, booking.version());
     }
 
@@ -60,7 +64,8 @@ class BookingTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Code Review"
         );
 
         // When
@@ -80,7 +85,8 @@ class BookingTest {
         Booking booking = Booking.create(
             new RoomId("meeting-room-1"),
             new EmployeeId("emp-anna"),
-            period
+            period,
+            "Team Meeting"
         );
 
         // When
@@ -88,5 +94,43 @@ class BookingTest {
 
         // Then
         assertEquals(period, result);
+    }
+
+    @Test
+    void shouldTrimMeetingTitleWhitespace() {
+        // Given
+        RoomId roomId = new RoomId("meeting-room-1");
+        EmployeeId employeeId = new EmployeeId("emp-torben");
+        BookingPeriod period = new BookingPeriod(
+            LocalDateTime.of(2025, 10, 17, 10, 0),
+            LocalDateTime.of(2025, 10, 17, 12, 0)
+        );
+        String meetingTitleWithWhitespace = "  Sprint Planning  ";
+
+        // When
+        Booking booking = Booking.create(roomId, employeeId, period, meetingTitleWithWhitespace);
+
+        // Then
+        assertEquals("Sprint Planning", booking.meetingTitle());
+    }
+
+    @Test
+    void shouldProvideAccessToMeetingTitle() {
+        // Given
+        Booking booking = Booking.create(
+            new RoomId("meeting-room-1"),
+            new EmployeeId("emp-max"),
+            new BookingPeriod(
+                LocalDateTime.of(2025, 10, 17, 10, 0),
+                LocalDateTime.of(2025, 10, 17, 12, 0)
+            ),
+            "Daily Standup"
+        );
+
+        // When
+        String result = booking.meetingTitle();
+
+        // Then
+        assertEquals("Daily Standup", result);
     }
 }

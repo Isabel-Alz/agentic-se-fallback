@@ -34,7 +34,8 @@ class BookingControllerTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Sprint Planning"
         );
 
         Booking booking2 = Booking.create(
@@ -43,7 +44,8 @@ class BookingControllerTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 18, 14, 0),
                 LocalDateTime.of(2025, 10, 18, 16, 0)
-            )
+            ),
+            "Client Meeting"
         );
 
         when(listBookingsUseCase.listAllBookings()).thenReturn(List.of(booking1, booking2));
@@ -57,11 +59,13 @@ class BookingControllerTest {
             .andExpect(jsonPath("$[0].employeeId").value("emp-torben"))
             .andExpect(jsonPath("$[0].startTime").value("2025-10-17T10:00:00"))
             .andExpect(jsonPath("$[0].endTime").value("2025-10-17T12:00:00"))
+            .andExpect(jsonPath("$[0].meetingTitle").value("Sprint Planning"))
             .andExpect(jsonPath("$[1].bookingId").value(booking2.id().value().toString()))
             .andExpect(jsonPath("$[1].roomId").value("meeting-room-2"))
             .andExpect(jsonPath("$[1].employeeId").value("emp-max"))
             .andExpect(jsonPath("$[1].startTime").value("2025-10-18T14:00:00"))
-            .andExpect(jsonPath("$[1].endTime").value("2025-10-18T16:00:00"));
+            .andExpect(jsonPath("$[1].endTime").value("2025-10-18T16:00:00"))
+            .andExpect(jsonPath("$[1].meetingTitle").value("Client Meeting"));
 
         verify(listBookingsUseCase).listAllBookings();
     }
