@@ -23,6 +23,39 @@ Nachdem ein Mitarbeiter einen Standort und einen spezifischen Raum ausgewählt h
 - [ ] Die Zeitfenster-Übersicht ist auf Desktop-Geräten gut lesbar und übersichtlich dargestellt
 - [ ] Das System berücksichtigt die intelligente Verfügbarkeitslogik und zeigt nur tatsächlich belegte Zeitfenster an (keine abgelaufenen oder stornierten Buchungen)
 
+## Planning
+
+### Technischer Ansatz
+
+**API-Schnittstelle:**
+- Neuer dedizierter Endpoint: `GET /api/rooms/{roomId}/bookings?date={YYYY-MM-DD}`
+- Response enthält alle Raumbuchungen für den angegebenen Tag
+- Struktur: `roomId`, `date`, `bookings[]` mit Details (`bookingId`, `startTime`, `endTime`, `employeeId`)
+
+**Frontend-Komponente:**
+- Horizontale Timeline-View für Bürozeiten (08:00 - 20:00)
+- Stunden werden horizontal dargestellt
+- Belegte Zeitfenster als farbige Blöcke/Kästchen über der Zeitachse
+- Meetingtitel direkt im Block angezeigt (Text-Truncate bei Platzmangel)
+- Hover-Tooltip zeigt vollständige Details (vollständiger Titel, Start-/Endzeit, Mitarbeiter-Info)
+
+**Integration:**
+- Timeline wird im `BookingModal` nach Raumauswahl angezeigt
+- Automatische Aktualisierung bei Datum- oder Raum-Wechsel
+- React Query Hook für Daten-Fetching mit Caching (2 Min `staleTime`)
+- Cache-Invalidierung nach erfolgreicher Buchung
+
+### Subtasks
+Die Umsetzung erfolgt in folgender Reihenfolge:
+1. Backend: API-Endpoint für Raumbuchungen implementieren
+2. Frontend: API-Integration (Hook, Client-Funktion, TypeScript-Typen)
+3. Frontend: Timeline-Komponente entwickeln und ins BookingModal integrieren
+
+## Subtasks
+- [CLVN-027-SUBTASK-backend-raumbuchungen-endpoint](./CLVN-027-SUBTASK-backend-raumbuchungen-endpoint.md)
+- [CLVN-028-SUBTASK-frontend-api-integration-raumbuchungen](./CLVN-028-SUBTASK-frontend-api-integration-raumbuchungen.md)
+- [CLVN-029-SUBTASK-frontend-timeline-komponente](./CLVN-029-SUBTASK-frontend-timeline-komponente.md)
+
 ## Definition of Done
 - [ ] Akzeptanzkriterien erfüllt
 - [ ] Min. 1 Unit Test geschrieben
