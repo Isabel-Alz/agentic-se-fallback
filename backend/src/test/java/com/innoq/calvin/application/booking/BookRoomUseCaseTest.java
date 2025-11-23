@@ -41,6 +41,7 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
+        String meetingTitle = "Sprint Planning";
 
         Room room = Room.create(roomId);
         Set<Booking> existingBookings = new HashSet<>();
@@ -50,7 +51,7 @@ class BookRoomUseCaseTest {
         when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        BookingId bookingId = useCase.bookRoom(roomId, employeeId, period);
+        BookingId bookingId = useCase.bookRoom(roomId, employeeId, period, meetingTitle);
 
         // Then
         assertNotNull(bookingId);
@@ -68,13 +69,14 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
+        String meetingTitle = "Team Meeting";
 
         when(roomRepository.findById(roomId)).thenReturn(Optional.empty());
 
         // When & Then
         assertThrows(
             RoomNotFoundException.class,
-            () -> useCase.bookRoom(roomId, employeeId, period)
+            () -> useCase.bookRoom(roomId, employeeId, period, meetingTitle)
         );
 
         verify(roomRepository).findById(roomId);
@@ -91,6 +93,7 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
+        String meetingTitle = "Daily Standup";
 
         Room room = Room.create(roomId);
         Set<Booking> existingBookings = new HashSet<>();
@@ -99,7 +102,8 @@ class BookRoomUseCaseTest {
         Booking existingBooking = Booking.create(
             roomId,
             new EmployeeId("emp-max"),
-            period
+            period,
+            "Existing Meeting"
         );
         existingBookings.add(existingBooking);
 
@@ -109,7 +113,7 @@ class BookRoomUseCaseTest {
         // When & Then
         assertThrows(
             RoomNotAvailableException.class,
-            () -> useCase.bookRoom(roomId, employeeId, period)
+            () -> useCase.bookRoom(roomId, employeeId, period, meetingTitle)
         );
 
         verify(roomRepository).findById(roomId);
@@ -126,6 +130,7 @@ class BookRoomUseCaseTest {
             LocalDateTime.of(2025, 10, 17, 10, 0),
             LocalDateTime.of(2025, 10, 17, 12, 0)
         );
+        String meetingTitle = "Code Review";
 
         Room room = Room.create(roomId);
         Set<Booking> existingBookings = new HashSet<>();
@@ -135,13 +140,14 @@ class BookRoomUseCaseTest {
         when(bookingRepository.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         // When
-        useCase.bookRoom(roomId, employeeId, period);
+        useCase.bookRoom(roomId, employeeId, period, meetingTitle);
 
         // Then
         verify(bookingRepository).save(argThat(booking ->
             booking.roomId().equals(roomId) &&
             booking.employeeId().equals(employeeId) &&
-            booking.period().equals(period)
+            booking.period().equals(period) &&
+            booking.meetingTitle().equals("Code Review")
         ));
     }
 }

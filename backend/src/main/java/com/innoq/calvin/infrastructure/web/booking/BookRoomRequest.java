@@ -16,6 +16,9 @@ public record BookRoomRequest(
     LocalDateTime startTime,
 
     @NotNull(message = "End time is required")
-    LocalDateTime endTime
+    LocalDateTime endTime,
+
+    @NotBlank(message = "Meeting title is required")
+    String meetingTitle
 ) {
 }

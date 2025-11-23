@@ -38,7 +38,7 @@ public class RoomController {
      * Books a room for a specific employee and time period.
      *
      * @param roomId  the ID of the room to book
-     * @param request the booking request containing employee ID and time period
+     * @param request the booking request containing employee ID, time period, and meeting title
      * @return the booking response with booking details
      */
     @PostMapping("/{roomId}/book")
@@ -52,7 +52,7 @@ public class RoomController {
         BookingPeriod period = new BookingPeriod(request.startTime(), request.endTime());
 
         // Execute use case
-        BookingId bookingId = bookRoomUseCase.bookRoom(domainRoomId, employeeId, period);
+        BookingId bookingId = bookRoomUseCase.bookRoom(domainRoomId, employeeId, period, request.meetingTitle());
 
         // Create response
         BookingResponse response = new BookingResponse(
@@ -61,6 +61,7 @@ public class RoomController {
             request.employeeId(),
             request.startTime(),
             request.endTime(),
+            request.meetingTitle(),
             "CONFIRMED"
         );
 

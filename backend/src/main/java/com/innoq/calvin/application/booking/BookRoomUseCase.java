@@ -28,14 +28,15 @@ public class BookRoomUseCase {
     /**
      * Books a room for a specific employee and time period.
      *
-     * @param roomId     the ID of the room to book
-     * @param employeeId the ID of the employee making the booking
-     * @param period     the time period for the booking
+     * @param roomId       the ID of the room to book
+     * @param employeeId   the ID of the employee making the booking
+     * @param period       the time period for the booking
+     * @param meetingTitle the title of the meeting
      * @return the ID of the newly created booking
      * @throws RoomNotFoundException      if the room does not exist
      * @throws RoomNotAvailableException if the room is not available for the requested period
      */
-    public BookingId bookRoom(RoomId roomId, EmployeeId employeeId, BookingPeriod period) {
+    public BookingId bookRoom(RoomId roomId, EmployeeId employeeId, BookingPeriod period, String meetingTitle) {
         // Load room
         Room room = roomRepository.findById(roomId)
             .orElseThrow(() -> new RoomNotFoundException(roomId));
@@ -47,7 +48,7 @@ public class BookRoomUseCase {
         room.validateAvailability(existingBookings, period);
 
         // Create new booking in the use case layer
-        Booking newBooking = Booking.create(roomId, employeeId, period);
+        Booking newBooking = Booking.create(roomId, employeeId, period, meetingTitle);
 
         // Save new booking
         bookingRepository.save(newBooking);
