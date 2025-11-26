@@ -30,6 +30,35 @@ Die Stornierung sollte nur für zukünftige Buchungen möglich sein und entsprec
 - [ ] Bei technischen Fehlern wird eine verständliche Fehlermeldung angezeigt
 - [ ] Die Stornierung kann nicht mehr rückgängig gemacht werden (eindeutige Warnung im Bestätigungsdialog)
 
+## Planning
+
+### Implementierungsansatz
+
+Die Stornierungsfunktion wird als Hard Delete implementiert, d.h. stornierte Buchungen werden vollständig aus der Datenbank entfernt. Dies gewährleistet eine sofortige Freigabe des Raums und vermeidet komplexe Status-Logik.
+
+**Backend-Schnittstelle:**
+- **Endpoint:** `DELETE /api/bookings/{bookingId}`
+- **Response:** 204 No Content (Erfolg), 404 Not Found (Buchung existiert nicht), 400 Bad Request (Buchung liegt in der Vergangenheit)
+- **Use Case:** `CancelBookingUseCase` orchestriert Laden, Validierung und Löschung
+- **Domain-Validierung:** `Booking.canBeCancelled()` prüft ob startTime in der Zukunft liegt
+- **Exception:** `BookingCannotBeCancelledException` für vergangene Buchungen
+
+**Frontend-Komponenten:**
+- **Entry Point:** Stornieren-Button in `BookingDetailRoute` (nur für zukünftige Buchungen sichtbar)
+- **Confirmation Dialog:** `CancelBookingDialog` mit shadcn/ui AlertDialog zeigt Buchungsdetails und Warnung
+- **API-Integration:** `cancelBooking()` Funktion und `useCancelBooking()` Hook mit React Query
+- **UX:** Toast-Notification bei Erfolg/Fehler, automatische Navigation zu `/bookings`
+
+**Technische Entscheidungen:**
+- Validierung erfolgt im Frontend (Button-Sichtbarkeit) UND Backend (Sicherheit)
+- Cache-Invalidierung nach erfolgreicher Stornierung für sofortige UI-Updates
+- Transaction Management auf Use Case-Ebene
+
+### Subtasks
+
+- [CLVN-030-SUBTASK-backend-buchungsstornierung](./CLVN-030-SUBTASK-backend-buchungsstornierung.md)
+- [CLVN-031-SUBTASK-frontend-buchungsstornierung](./CLVN-031-SUBTASK-frontend-buchungsstornierung.md)
+
 ## Definition of Done
 
 - [ ] Akzeptanzkriterien erfüllt
