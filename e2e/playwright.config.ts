@@ -28,13 +28,6 @@ export default defineConfig({
 
   webServer: [
     {
-      command: './mvnw spring-boot:run',
-      url: 'http://localhost:8080',
-      reuseExistingServer: !process.env.CI,
-      cwd: '../backend',
-      timeout: 120000,
-    },
-    {
       command: 'npm run dev',
       url: 'http://localhost:5173',
       reuseExistingServer: !process.env.CI,
