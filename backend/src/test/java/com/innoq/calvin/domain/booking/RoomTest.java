@@ -50,7 +50,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Test Meeting"
         );
         existingBookings.add(firstBooking);
 
@@ -80,7 +81,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Test Meeting"
         );
         existingBookings.add(firstBooking);
 
@@ -107,7 +109,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Test Meeting"
         );
         existingBookings.add(firstBooking);
 
@@ -137,7 +140,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 9, 0),
                 LocalDateTime.of(2025, 10, 17, 14, 0)
-            )
+            ),
+            "Large Meeting"
         );
         existingBookings.add(firstBooking);
 
@@ -183,7 +187,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 8, 0),
                 LocalDateTime.of(2025, 10, 17, 10, 0)
-            )
+            ),
+            "Early Meeting"
         );
         existingBookings.add(existingBooking);
 
@@ -228,7 +233,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Existing Meeting"
         );
         existingBookings.add(existingBooking);
 
@@ -256,7 +262,8 @@ class RoomTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Existing Meeting"
         );
         existingBookings.add(existingBooking);
 

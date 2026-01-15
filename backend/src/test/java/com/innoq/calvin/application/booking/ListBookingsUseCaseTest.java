@@ -52,7 +52,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Team Meeting"
         ));
         bookings.add(Booking.create(
             new RoomId("meeting-room-2"),
@@ -60,7 +61,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 18, 14, 0),
                 LocalDateTime.of(2025, 10, 18, 16, 0)
-            )
+            ),
+            "Project Review"
         ));
 
         when(bookingRepository.findAll()).thenReturn(bookings);
@@ -85,7 +87,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 14, 0),
                 LocalDateTime.of(2025, 10, 17, 16, 0)
-            )
+            ),
+            "Afternoon Session"
         );
 
         Booking booking2 = Booking.create(
@@ -94,7 +97,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 10, 0),
                 LocalDateTime.of(2025, 10, 17, 12, 0)
-            )
+            ),
+            "Late Morning Meeting"
         );
 
         Booking booking3 = Booking.create(
@@ -103,7 +107,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 8, 0),
                 LocalDateTime.of(2025, 10, 17, 10, 0)
-            )
+            ),
+            "Early Meeting"
         );
 
         bookings.add(booking1);
@@ -134,7 +139,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 18, 10, 0),
                 LocalDateTime.of(2025, 10, 18, 12, 0)
-            )
+            ),
+            "Tomorrow Meeting"
         );
 
         Booking today = Booking.create(
@@ -143,7 +149,8 @@ class ListBookingsUseCaseTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 14, 0),
                 LocalDateTime.of(2025, 10, 17, 16, 0)
-            )
+            ),
+            "Today Meeting"
         );
 
         bookings.add(tomorrow);

@@ -44,7 +44,7 @@ class SpringDataJdbcBookingRepositoryTest {
             LocalDateTime.of(2025, 10, 17, 10, 0)
         );
 
-        Booking booking = Booking.create(roomId, employeeId, period);
+        Booking booking = Booking.create(roomId, employeeId, period, "Test Meeting");
 
         // When
         Booking savedBooking = bookingRepository.save(booking);
@@ -69,7 +69,8 @@ class SpringDataJdbcBookingRepositoryTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 9, 0),
                 LocalDateTime.of(2025, 10, 17, 10, 0)
-            )
+            ),
+            "Morning Meeting"
         );
 
         Booking booking2 = Booking.create(
@@ -78,7 +79,8 @@ class SpringDataJdbcBookingRepositoryTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 14, 0),
                 LocalDateTime.of(2025, 10, 17, 15, 0)
-            )
+            ),
+            "Afternoon Meeting"
         );
 
         Booking booking3 = Booking.create(
@@ -87,7 +89,8 @@ class SpringDataJdbcBookingRepositoryTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 16, 0),
                 LocalDateTime.of(2025, 10, 17, 17, 0)
-            )
+            ),
+            "Evening Meeting"
         );
 
         bookingRepository.save(booking1);
@@ -120,7 +123,8 @@ class SpringDataJdbcBookingRepositoryTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 9, 0),
                 LocalDateTime.of(2025, 10, 17, 10, 0)
-            )
+            ),
+            "First Meeting"
         );
 
         Booking booking2 = Booking.create(
@@ -129,7 +133,8 @@ class SpringDataJdbcBookingRepositoryTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 18, 14, 0),
                 LocalDateTime.of(2025, 10, 18, 15, 0)
-            )
+            ),
+            "Second Meeting"
         );
 
         bookingRepository.save(booking1);
@@ -151,7 +156,8 @@ class SpringDataJdbcBookingRepositoryTest {
             new BookingPeriod(
                 LocalDateTime.of(2025, 10, 17, 9, 0),
                 LocalDateTime.of(2025, 10, 17, 10, 0)
-            )
+            ),
+            "Version Test Meeting"
         );
 
         Booking savedBooking = bookingRepository.save(booking);
